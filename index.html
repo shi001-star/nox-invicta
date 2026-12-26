@@ -721,7 +721,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.39";
+const SURUM="10.40";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1607,9 +1607,9 @@ function sadeTazele(){
   const d=durum(),g=gecen(d),h=hedefSn(d),t=saat(h?Math.ceil(Math.max(0,h-g)):g),yazi=t.startsWith('00:')?t.slice(3):t;
   $('sDers').textContent=d.mola?'Mola':d.ders;
   $('sSure').textContent=yazi;$('sSure').classList.toggle('uzun',yazi.length>5);
-  const bugun=gunSure(gun())+(d.mola?0:g),hedef=ayar().hedef*60;
-  $('sDolu').style.width=Math.min(100,(h?g/h:bugun/hedef)*100)+'%';
-  $('sAlt').textContent=!d.bas?(g?'Duraklatıldı':'Hazır'):'Bugün '+kisa(bugun);
+  $('sDolu').parentNode.style.visibility=h?'':'hidden';
+  $('sDolu').style.width=(h?Math.min(100,g/h*100):0)+'%';
+  $('sAlt').textContent=d.bas?'':g?'Duraklatıldı':'Hazır';
   const ad=d.bas?'dur':'oynat',tus=$('sTus');
   if(tus.dataset.i!==ad){tus.dataset.i=ad;tus.ariaLabel=d.bas?'Duraklat':'Başlat';tus.replaceChildren(ikon(ad))}
 }
