@@ -55,12 +55,12 @@ test("kronometre çalışan ve duraklatılmış süreyi doğru hesaplar", () => 
 });
 
 test("Özel sayaç tasarımı kaldırılmıştır; Kadran, Olay Ufku ve kayıtlar korunur", () => {
-  assert.match(html, /const SURUM="10\\.49"/);
+  assert.ok(html.includes('const SURUM="10.49"'));
   assert.doesNotMatch(html, /sayacZenit|zenitYazi|zenit-ui|zGoalFill|zenitIlkKurulum|Zenit/);
-  assert.match(html, /function sayacKadran\\(\\)/);
-  assert.match(html, /function sayacUfuk\\(\\)/);
-  assert.match(html, /tasarim==='zenit'\\)\\{const y=ayar\\(\\);y\\.tasarim='kadran'/);
-  assert.doesNotMatch(html, /localStorage\\.clear\\s*\\(/);
+  assert.ok(html.includes("function sayacKadran()"));
+  assert.ok(html.includes("function sayacUfuk()"));
+  assert.ok(html.includes("if(ayar().tasarim==='zenit'){const y=ayar();y.tasarim='kadran'"));
+  assert.doesNotMatch(html, /localStorage\.clear\s*\(/);
 });
 
 test("Olay Ufku bakış açıları görünür, seçilebilir ve tercih kalıcıdır", () => {
