@@ -592,7 +592,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 @media(prefers-reduced-motion:reduce){#ekran:has(#ufuk) *,#ufuk~.tKumanda *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}body.odakli #ufuk~.tKumanda .kAna::before{animation:none}}
 
 /* ===== 10.63 · Olay Ufku / Sinematik gözlemevi ===== */
-#ufuk.uSinema{isolation:isolate;overflow:hidden}
+#ufuk.uSinema{isolation:auto;overflow:visible}
 #ufuk.uSinema::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(3,4,8,.48),transparent 24%,transparent 70%,rgba(3,4,8,.42)),
     radial-gradient(90% 78% at 50% 46%,transparent 48%,rgba(2,3,7,.2) 100%)}
@@ -626,18 +626,18 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .uHudCamera span:last-child{font-size:14px;line-height:1;color:#eacb99}
 .uHudTrack{position:absolute;left:25px;right:25px;bottom:10px;height:1px;background:rgba(235,202,153,.16);overflow:hidden}
 .uHudTrack i{display:block;width:100%;height:100%;transform:scaleX(0);transform-origin:left center;background:linear-gradient(90deg,#9c683f,#f3d8a8);box-shadow:0 0 8px rgba(227,177,109,.8)}
-.uHudPct{position:absolute;right:25px;bottom:31px;font-size:7px;letter-spacing:.12em;color:rgba(233,212,179,.58)}
+.uHudPct{position:absolute;right:25px;bottom:55px;font-size:7px;letter-spacing:.12em;color:rgba(233,212,179,.58)}
 .uCinemaHud.degisti .uHudReadout,.uCinemaHud.degisti .uHudLive{animation:uHudChange .42s ease-out}
 .uCinemaHud.degisti .uHudFrame{animation:uHudFrame .55s ease-out}
 @keyframes uHudPulse{50%{opacity:.45;box-shadow:0 0 0 5px rgba(231,189,121,0)}}
-@keyframes uHudSweep{0%,8%{transform:translateY(0);opacity:0}18%{opacity:.55}84%{opacity:.2}100%{transform:translateY(100%);opacity:0}}
+@keyframes uHudSweep{0%,8%{top:0;opacity:0}18%{opacity:.55}84%{opacity:.2}100%{top:calc(100% - 1px);opacity:0}}
 @keyframes uHudChange{from{opacity:.2;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 @keyframes uHudFrame{from{opacity:.18;filter:drop-shadow(0 0 8px #d9ae72)}to{opacity:.66;filter:none}}
 .sade:has(canvas.uSahne) .uCinemaHud{position:absolute;inset:0;z-index:2}
 .sade:has(canvas.uSahne) .uHudTop{top:calc(env(safe-area-inset-top,0px) + 22px);left:30px;right:30px}
 .sade:has(canvas.uSahne) .uHudBottom{left:30px;right:30px;bottom:calc(env(safe-area-inset-bottom,0px) + 30px)}
 .sade:has(canvas.uSahne) .uHudTrack{left:30px;right:30px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
-.sade:has(canvas.uSahne) .uHudPct{right:30px;bottom:calc(env(safe-area-inset-bottom,0px) + 42px)}
+.sade:has(canvas.uSahne) .uHudPct{right:30px;bottom:calc(env(safe-area-inset-bottom,0px) + 66px)}
 @media(max-width:360px){
   .uHudTop{left:21px;right:21px;top:10px}
   .uHudBrand b{font-size:7px;letter-spacing:.16em}
@@ -1657,7 +1657,8 @@ function ufukHudGuncelle(g,h,ev,p){
   yaz('uHudStatus',durumYazi);yaz('uHudCameraNo',no);yaz('uHudViewName',kamera.ad);
   yaz('uHudPhase',phase+'  /  '+metric);
   yaz('uHudPct',String(Math.round(Math.max(0,Math.min(1,p))*100)).padStart(2,'0')+'%');
-  const dolum=$('uHudProgressFill');if(dolum)dolum.style.transform='scaleX('+Math.max(0,Math.min(1,p))+')';
+  const dolum=$('uHudProgressFill'),yuzde=Math.round(Math.max(0,Math.min(1,p))*100);
+  if(dolum&&dolum.dataset.yuzde!==String(yuzde)){dolum.dataset.yuzde=String(yuzde);dolum.style.transform='scaleX('+(yuzde/100)+')'}
 }
 function sayacUfuk(){
   const d=durum(),basladi=d.bas||d.birikmis;
