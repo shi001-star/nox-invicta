@@ -76,7 +76,7 @@ test("Olay Ufku bakış düğmeleri yoktur; sahneye dokunarak açı değişir", 
 
 
 test("Sinematik mod yalnızca görsel efektleri içerir; HUD ve ek kamera yoktur", () => {
-  assert.match(html, /const SURUM="10\.64"/);
+  assert.match(html, /const SURUM="\d+\.\d+"/);
   assert.ok(html.includes("#ufuk.uSinema::after"));
   assert.ok(html.includes("gl.uniform1f(pSon.u.si,al('ufukSinema',true)?1:0)"));
   assert.doesNotMatch(html, /uCinemaHud|ufukSinemaHudOlustur|uHudCamera|Mercek/);

@@ -595,7 +595,9 @@ input,textarea{-webkit-user-select:text;user-select:text}
 #ufuk.uSinema{isolation:auto;overflow:visible}
 #ufuk.uSinema::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(3,4,8,.48),transparent 24%,transparent 70%,rgba(3,4,8,.42)),
-    radial-gradient(90% 78% at 50% 46%,transparent 48%,rgba(2,3,7,.2) 100%)}
+    radial-gradient(90% 78% at 50% 46%,transparent 48%,rgba(2,3,7,.2) 100%);
+  /* gölge üstte ve altta sıfıra iner, dikdörtgen kenarı görünmez */
+  -webkit-mask-image:linear-gradient(transparent,#000 24%,#000 76%,transparent);mask-image:linear-gradient(transparent,#000 24%,#000 76%,transparent)}
 
 
 #ekran.gecis{animation:sayfaGecis .34s ease both}
@@ -739,7 +741,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.64";
+const SURUM="10.65";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
