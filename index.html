@@ -1483,7 +1483,7 @@ function sayacZenit(){
   const tarih=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
   const etiket=d.mola?'MOLA ZAMANI':d.mod==='geri'?'GERİ SAYIM':d.mod==='pomo'?'POMODORO':'ODAK SÜRESİ';
   const aciklama=d.mod==='pomo'?(d.mola?'Kısa bir nefes arası.':(d.pomo+1)+'. çalışma turu'):d.mod==='geri'?'Belirlediğin süreye odaklan.':'Kendi temponda ilerle.';
-  const root=el('main',{id:'zenit','aria-label':'Zenit çalışma sayacı'},
+  const root=el('main',{id:'zenit',ariaLabel:'Zenit çalışma sayacı'},
     el('section',{className:'zIntro'},
       el('div',{className:'zIntroMeta'},
         el('span',{className:'zEyebrow'},el('i'), 'ODAK ALANI'),
@@ -2032,7 +2032,7 @@ setInterval(()=>{if(yuklendi){kontrol();alarmEsitle();tazele();sadeTazele();bayr
 
 <style id="zenit-ui">
 /* ZENİT — sakin editoryal çalışma alanı */
-html:has(body:has(#zenit)){background:#f1eee5}
+html:has(#zenit){background:#f1eee5}
 body:has(#zenit){
   --z-bg:#f1eee5;--z-paper:#fbfaf6;--z-ink:#1c342c;--z-muted:#79857c;
   --z-line:rgba(28,52,44,.13);--z-green:#244d3d;--z-copper:#b87352;--z-pale:#e5e0d4;
