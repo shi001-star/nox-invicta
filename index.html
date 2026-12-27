@@ -722,7 +722,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.46";
+const SURUM="10.47";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1706,6 +1706,12 @@ function tazele(){
   if(dersBugun){const sn=bugunSure(d.ders)+(d.mola?0:g);dersBugun.textContent=sn>=1?'bugün '+kisa(Math.floor(sn)):'';dersBugun.hidden=sn<1}
   if($('hedef'))$('hedef').textContent=`Günlük hedef   ${kisa(bugun)} / ${kisa(hedef)}`+(bugun>=hedef?"  ✓":"");
   if($('dolu'))$('dolu').style.width=Math.min(100,bugun/hedef*100)+'%';
+  const zOran=Math.max(0,Math.min(100,bugun/hedef*100));
+  if($('zYuzde'))$('zYuzde').textContent='%'+Math.floor(zOran);
+  if($('zGoalFill'))$('zGoalFill').style.width=zOran+'%';
+  if($('zBugun'))$('zBugun').textContent=kisa(Math.floor(bugun));
+  if($('zHedef'))$('zHedef').textContent=kisa(hedef);
+  if($('zKalan'))$('zKalan').textContent=bugun>=hedef?'Tamamlandı':kisa(hedef-bugun);
 
   if($('pozK'))$('pozK').textContent='P'+Math.max(1,10-Math.floor(bugun/hedef*9));
   if($('bugunK'))$('bugunK').textContent=kisa(bugun);
