@@ -581,15 +581,9 @@ input,textarea{-webkit-user-select:text;user-select:text}
 @media(max-width:360px){#ufuk{height:225px}#ekran:has(#ufuk) .uRakam #sure{font-size:clamp(58px,18vw,68px)}}
 @media(prefers-reduced-motion:reduce){#ekran:has(#ufuk) *,#ufuk~.tKumanda *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}body.odakli #ufuk~.tKumanda .kAna::before{animation:none}}
 
-/* açılış perdesi */
-#perde{position:fixed;inset:0;z-index:60;display:grid;place-content:center;justify-items:center;gap:26px;background:#040406;pointer-events:none;animation:perdeKapa .45s .8s forwards}
-#perde i{width:74px;height:74px;border-radius:50%;background:radial-gradient(circle,#000 58%,#2a1809 70%,#0b0705);box-shadow:0 0 0 1.5px #ffdeac,0 0 34px rgba(255,155,65,.6),inset 0 0 20px rgba(255,150,60,.4);animation:perdeHalka 1.2s cubic-bezier(.2,.8,.2,1) both}
-#perde b{font:400 22px Georgia,serif;letter-spacing:.08em;color:#f4ead6;animation:belir .7s .15s both}
-@keyframes perdeHalka{from{transform:scale(.3);opacity:0}60%{opacity:1}to{transform:scale(1.08)}}
-@keyframes perdeKapa{to{opacity:0;visibility:hidden}}
 #ekran.gecis{animation:sayfaGecis .34s ease both}
 @keyframes sayfaGecis{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){#perde,#ekran.gecis{animation-duration:.01s}#perde i,#perde b{animation:none}}
+@media (prefers-reduced-motion:reduce){#ekran.gecis{animation-duration:.01s}}
 /* hedef kutlaması */
 .kutlama.saydam{background:linear-gradient(transparent 45%,rgba(4,4,6,.94) 68%);place-content:end center;padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 .kutlama b{font:400 34px Georgia,serif!important;font-style:normal!important;color:var(--vurgu2);text-shadow:0 0 24px var(--vurgu)}
@@ -607,11 +601,6 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .ozetSatirlar>div{display:flex;justify-content:space-between;padding:12px 4px;border-top:1px solid var(--cizgi);font-size:14px}
 .ozetSatirlar span{color:var(--soluk)}
 .ozetSayfa .ana{margin-top:12px}
-/* son dersler */
-#ekran .dersKapsa.uclu{background:none;border-color:transparent;box-shadow:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
-.uclu>.dersKart{justify-self:center;max-width:52vw}
-.sonDers{justify-self:start;max-width:100%;min-height:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:6px 10px;border-radius:99px;border:1px solid var(--cizgi);background:rgba(8,7,10,.45);color:var(--soluk);font-size:11px}
-.uclu>.sonDers:last-child{justify-self:end}
 /* odakta saat */
 .sSimdi{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 22px);margin:0!important;text-align:center;font-size:13px;letter-spacing:.24em;color:var(--soluk);text-shadow:0 0 8px #000}
 /* takvim */
@@ -634,7 +623,6 @@ input,textarea{-webkit-user-select:text;user-select:text}
 html[data-tema="Nebula"] :is(canvas.uSahne,#ufuk~.tSaat,#ufuk~.tKumanda){filter:hue-rotate(-62deg)}
 </style>
 
-<div id="perde" aria-hidden="true"><i></i><b>Pole Position</b></div>
 <main id="ekran"></main><nav id="alt"></nav>
 <div id="bildirim" role="status" hidden></div>
 <dialog id="soru"><p id="soruMetni"></p><div class="sira"><button id="hayir">Vazgeç</button><button id="evet" class="ana">Evet</button></div></dialog>
@@ -734,7 +722,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.57";
+const SURUM="10.58";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -961,7 +949,6 @@ function ciz(){
   if(sayfa==="sayac"){
     const d=durum();
     $("ekran").querySelector(".cipler.gizle")?.replaceWith(dersSecici(d.ders,x=>{const y=durum();y.ders=x;koy("durum",y);ciz()},d.bas||d.birikmis));
-    if(!d.bas&&!d.birikmis)sonDersler($("ekran").querySelector(".dersKapsa"),d.ders);
     $("ekran").prepend(ustBaslik());
   }
   tazele();
@@ -1047,17 +1034,6 @@ function ozetGoster(ders,sn,tur){
     el('button',{type:'button',className:'ana genis',textContent:'Tamam',onclick:kapat})));
   asagiKaydirKapat(kutu);
   document.body.append(kutu);kutu.showModal();
-}
-// Ders adının iki yanında son çalışılan diğer dersler: tek dokunuşla geçiş
-function sonDersler(kapsa,secili){
-  if(!kapsa)return;
-  const var_=dersler(),son=[];
-  for(const x of kayitlar().sort((a,b)=>b.zaman-a.zaman)){
-    if(x.ders!==secili&&var_.includes(x.ders)&&!son.includes(x.ders))son.push(x.ders);
-    if(son.length===2)break}
-  if(!son.length)return;
-  const cip=a=>el('button',{type:'button',className:'sonDers',textContent:a,ariaLabel:'Derse geç: '+a,onclick:()=>{const y=durum();y.ders=a;koy("durum",y);ciz()}});
-  kapsa.classList.add('uclu');kapsa.prepend(cip(son[0]));kapsa.append(son[1]?cip(son[1]):el('i'));
 }
 // APK: ana ekran widget'ı ve çalışırken Rahatsız Etme
 let widgetImza='',sessizSon=null;
