@@ -64,12 +64,12 @@ test("Özel sayaç tasarımı kaldırılmıştır; Kadran, Olay Ufku ve kayıtla
 });
 
 test("Olay Ufku bakış açıları görünür, seçilebilir ve tercih kalıcıdır", () => {
-  assert.match(html, /function ufukAciSec\\(indeks\\)/);
-  assert.match(html, /className:'uBakislar'/);
-  assert.match(html, /aria-pressed/);
-  assert.match(html, /localStorage\\.setItem\\('ufukAci'/);
-  assert.match(html, /prefers-reduced-motion: reduce/);
-  assert.match(html, /k\\.reduce\\?90:31/);
-  assert.match(html, /innerWidth<600\\?1\\.75:2/);
+  assert.ok(html.includes("function ufukAciSec(indeks)"));
+  assert.ok(html.includes("className:'uBakislar'"));
+  assert.ok(html.includes("aria-pressed"));
+  assert.ok(html.includes("localStorage.setItem('ufukAci'"));
+  assert.ok(html.includes("prefers-reduced-motion: reduce"));
+  assert.ok(html.includes("k.reduce?90:31"));
+  assert.ok(html.includes("innerWidth<600?1.75:2"));
   assert.doesNotMatch(html, /localStorage\\.clear\\s*\\(/);
 });
