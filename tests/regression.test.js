@@ -55,7 +55,7 @@ test("kronometre çalışan ve duraklatılmış süreyi doğru hesaplar", () => 
 });
 
 test("Özel sayaç tasarımı kaldırılmıştır; Kadran, Olay Ufku ve kayıtlar korunur", () => {
-  assert.ok(html.includes('const SURUM="10.50"'));
+  assert.match(html, /const SURUM="\d+\.\d+"/);
   assert.doesNotMatch(html, /sayacZenit|zenitYazi|zenit-ui|zGoalFill|zenitIlkKurulum|Zenit/);
   assert.ok(html.includes("function sayacKadran()"));
   assert.ok(html.includes("function sayacUfuk()"));

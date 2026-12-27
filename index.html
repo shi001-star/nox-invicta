@@ -34,7 +34,7 @@ button:active{transform:scale(.94)}
 .ana{background:linear-gradient(135deg,var(--vurgu2),var(--vurgu));color:var(--uzeri);border:0}
 .sira{display:flex;gap:10px;margin:10px 0;align-items:center}
 .sira>*{flex:1;margin:0}
-.kart{background:linear-gradient(160deg,var(--kart2),var(--kart));border:1px solid var(--cizgi);border-radius:22px;padding:18px;margin:10px 0;overflow-wrap:anywhere}
+
 .soluk{color:var(--soluk);font-size:13px}
 .orta{text-align:center}
 .marka{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}
@@ -103,8 +103,7 @@ input.dakika::-webkit-inner-spin-button{-webkit-appearance:none}
 .hizli{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
 .hizli button{padding:9px 0;border-radius:99px;background:none;color:var(--soluk)}
 .hizli button.secili{border-color:var(--vurgu);color:var(--vurgu2)}
-.gunBas{display:flex;justify-content:space-between;align-items:baseline;margin:26px 4px 0}
-.gunBas b{color:var(--vurgu2);font-weight:500}
+
 .oturumlar{padding:4px 16px}
 .oturum{display:flex;align-items:center;gap:12px;padding:13px 0}
 .oturum+.oturum{border-top:1px solid var(--cizgi)}
@@ -112,14 +111,12 @@ input.dakika::-webkit-inner-spin-button{-webkit-appearance:none}
 .oturum>div{flex:1;min-width:0;overflow-wrap:anywhere}
 .oturum>span{font-weight:300;font-size:17px;white-space:nowrap}
 .oturum .silDugme{padding:6px 11px}
-.oturum>.oDuz{flex:1;min-width:0;overflow-wrap:anywhere;text-align:left;background:none;border:0;border-radius:0;padding:0;margin:0;font:inherit;color:inherit}
+
 .duzDersler{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
 .duzDersler button{padding:10px 16px;border-radius:99px;background:none}
 .duzDersler button.secili{border-color:var(--vurgu);color:var(--vurgu2)}
 .tutamac:focus{outline:none}
 .duzDersler.geriHizli{display:grid;grid-template-columns:repeat(3,1fr);margin-top:10px}
-.bos{display:grid;justify-items:center;gap:8px;text-align:center;padding:40px 20px}
-.bos .ikon{width:36px;height:36px;color:var(--vurgu);margin-bottom:6px}
 
 .pNokta{display:flex;gap:7px;justify-content:center}
 .pNokta i{width:6px;height:6px;border-radius:50%;border:1px solid var(--cizgi);background:var(--kart2)}
@@ -259,7 +256,7 @@ body.odakli:has(#ufuk) .marka{opacity:.22}
 .sade:has(canvas) .sSure.uzun{font-size:min(18vw,10vh)}
 .sade:has(canvas) .sCizgi{margin:14px auto 10px}
 #ufuk canvas.yok{width:56%;aspect-ratio:1;margin:36px auto;border-radius:50%;background:#000;box-shadow:0 0 0 3px #ffd9a0,0 0 60px 16px #c96a1e}
-.secici.dort{display:grid;grid-template-columns:1fr 1fr}
+
 /* ===== İstatistik ===== */
 #st{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;font-variant-numeric:tabular-nums}
 #st.gir>*{animation:stGel .5s cubic-bezier(.2,.8,.2,1) backwards}
@@ -344,17 +341,8 @@ body.g-dokunus .pop::after{content:"";position:absolute;inset:0;border-radius:in
 @keyframes kPop{0%{transform:scale(.9)}50%{transform:scale(1.08)}75%{transform:scale(.98)}100%{transform:scale(1)}}
 /* 3. İstatistik: parlak çizgiler */
 
-body.g-istat :is(.vitrin,.dersSatir) .cubuk{overflow:visible;background:rgba(255,255,255,.06)}
-body.g-istat :is(.vitrin,.dersSatir) .cubuk i{border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--vurgu) 50%,transparent),var(--vurgu2));box-shadow:0 0 10px color-mix(in srgb,var(--vurgu) 70%,transparent)}
-
 /* 4. Geçmiş: büyük gün toplamı */
-.gToplam{display:none}
-body.g-gecmis .gunBas{flex-direction:column;align-items:center;gap:8px;margin:30px 0 0;text-align:center}
-body.g-gecmis .gunBas>b{display:none}
-body.g-gecmis .gToplam{display:flex;align-items:baseline;font-size:56px;font-weight:200;line-height:1;color:var(--yazi);font-variant-numeric:tabular-nums;text-shadow:0 0 30px color-mix(in srgb,var(--vurgu) 28%,transparent)}
-.gToplam small{font-size:12px;color:var(--soluk);margin:0 12px 0 4px;letter-spacing:.12em;text-transform:uppercase}
-.gToplam small:last-child{margin-right:0}
-body.g-gecmis .gunBas::after{content:'';width:44px;height:2px;border-radius:2px;margin-top:4px;background:linear-gradient(90deg,transparent,var(--vurgu),transparent)}
+
 /* 5. Açılış: yumuşak belirme */
 
 @media (prefers-reduced-motion:reduce){body.g-dokunus .pop,body.g-acilis.acilis #ekran,body.g-acilis.acilis nav{animation:none}}
@@ -538,42 +526,13 @@ input,textarea{-webkit-user-select:text;user-select:text}
   .kIkinci button,.kYan,.kAna{transition:none}
 }
 
-
 /* ===== Geçmiş / çalışma günlüğü ===== */
 #ekran:has(.gpBaslik) .marka{display:none}
 .gpBaslik{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:4px 0 16px}
-.gpUstEtiket,.gpBolumUst{font-size:9px;letter-spacing:.24em;color:var(--vurgu2);font-weight:700}
+
 .gpBaslik h2{font:400 27px/1.12 Georgia,serif;letter-spacing:.01em;margin:8px 0 5px}
 .gpBaslik p{margin:0;color:var(--soluk);font-size:12px}
-.gpOturumRozet{flex:none;padding:7px 10px;border:1px solid var(--cizgi);border-radius:99px;color:var(--soluk);font-size:9px;letter-spacing:.12em}
-.gpHero{position:relative;overflow:hidden;padding:20px;border:1px solid color-mix(in srgb,var(--vurgu) 30%,var(--cizgi));border-radius:24px;background:radial-gradient(95% 110% at 100% 0%,color-mix(in srgb,var(--vurgu) 17%,transparent),transparent 65%),linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.018) 72%);box-shadow:0 18px 40px -30px var(--vurgu);margin-bottom:14px}
-.gpHeroUst{display:flex;justify-content:space-between;gap:10px;color:var(--soluk);font-size:9px;letter-spacing:.17em;font-weight:650}
-.gpHeroUst span:last-child{color:var(--vurgu2)}
-.gpBuyukSure{font:300 clamp(38px,11vw,52px)/1.1 Georgia,serif;letter-spacing:-.035em;color:var(--vurgu2);font-variant-numeric:tabular-nums;margin:18px 0 5px}
-.gpHeroAlt{font-size:11px;color:var(--soluk)}
-.gpMiniOzet{display:grid;grid-template-columns:repeat(3,1fr);margin-top:20px;padding-top:15px;border-top:1px solid var(--cizgi)}
-.gpMiniOzet>div{display:grid;gap:5px;min-width:0}
-.gpMiniOzet>div+div{border-left:1px solid var(--cizgi);padding-left:14px}
-.gpMiniOzet b{font-size:20px;font-weight:350;font-variant-numeric:tabular-nums}
-.gpMiniOzet span{font-size:8px;letter-spacing:.12em;color:var(--soluk)}
-.gpHafta{padding:17px 15px 13px;border:1px solid var(--cizgi);border-radius:22px;background:linear-gradient(160deg,var(--kart2),var(--kart));margin-bottom:22px}
-.gpBolumBas{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.gpBolumBas>div{display:grid;gap:4px}
-.gpBolumBas b{font-size:14px;font-weight:600}
-.gpBolumBas small{font-size:10px;color:var(--soluk)}
-.gpHaftaTop{font-size:12px;color:var(--vurgu2);font-variant-numeric:tabular-nums}
-.gpGrafik{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin-top:17px}
-.gpGun{display:grid;justify-items:center;gap:7px;padding:0;border:0;background:none;color:var(--soluk);min-width:0}
-.gpBarAlan{width:100%;height:66px;display:flex;align-items:flex-end;justify-content:center;padding:0 8px;border-radius:10px;background:rgba(255,255,255,.035)}
-.gpBarAlan i{display:block;width:100%;min-height:3px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,var(--vurgu2),var(--vurgu));opacity:.45;transition:height .25s}
-.gpGun.aktif .gpBarAlan i{opacity:1;box-shadow:0 0 13px color-mix(in srgb,var(--vurgu) 32%,transparent)}
-.gpGun b{font-size:8px;font-weight:650;letter-spacing:-.02em}
-.gpGun small{font-size:9px;color:var(--soluk);white-space:nowrap}
-.gpGun.sec .gpBarAlan{outline:1px solid color-mix(in srgb,var(--vurgu) 65%,transparent);background:color-mix(in srgb,var(--vurgu) 9%,transparent)}
-.gpGun.sec b{color:var(--vurgu2)}
-.gpGunBaslik{display:flex;justify-content:space-between;align-items:flex-end;margin:4px 2px 0}
-.gpGunBaslik>div{display:grid;gap:5px}
-.gpGunBaslik b{font:400 21px Georgia,serif}
+
 .gpGunSecici{margin:12px -20px 10px;padding:2px 20px 10px}
 .gpGunSecici button{min-width:76px;padding:10px 12px;border-radius:14px;border-color:transparent}
 .gpGunSecici button.secili{border-color:color-mix(in srgb,var(--vurgu) 65%,transparent);background:linear-gradient(145deg,color-mix(in srgb,var(--vurgu) 18%,transparent),rgba(255,255,255,.025));box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
@@ -605,15 +564,12 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .gpBosIkon{font-size:30px;color:var(--vurgu2);text-shadow:0 0 20px var(--vurgu)}
 .gpBos .bolum{width:100%;text-align:left}
 .gpBos .bolumBas{justify-content:space-between}
-@media(max-width:360px){.gpHero{padding:17px}.gpMiniOzet>div+div{padding-left:9px}.gpMiniOzet span{font-size:7px}.gpBuyukSure{font-size:38px}.gpBarAlan{padding:0 5px}}
-@media(prefers-reduced-motion:reduce){.gpBarAlan i{transition:none}}
 
 /* Sayaç başlayınca ders seçici küçülür */
 #ekran .dersKapsa .dersKart.kilitli{padding:6px 12px;gap:2px}
 #ekran .dersKapsa .dersKart.kilitli b{font-size:15px!important}
 #ekran .dersKapsa .dersKart.kilitli em{font-size:10px!important}
 #ekran .secici+.secici{margin-top:8px}
-
 
 /* Olay Ufku 10.50 — sade sahne, dengeli sayaç ve rahat kontrol aralığı. */
 #ekran:has(#ufuk) .tSaat{margin-top:0;padding:0}
@@ -637,7 +593,6 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <main id="ekran"></main><nav id="alt"></nav>
 <div id="bildirim" role="status" hidden></div>
 <dialog id="soru"><p id="soruMetni"></p><div class="sira"><button id="hayir">Vazgeç</button><button id="evet" class="ana">Evet</button></div></dialog>
-<dialog id="yedekD"><p style="margin:0 0 12px;font-weight:600">Yedeği kaydet</p><label class="soluk" for="yedekAd">Dosya adı</label><input id="yedekAd" autocomplete="off" style="width:100%;margin:6px 0 10px"><p class="soluk" style="margin:0 0 14px;font-size:12px">Kaydet'e basınca cihazının dosya seçicisi ya da paylaş menüsü açılır, kaydedeceğin yeri orada seçersin.</p><div class="sira"><button id="yedekIptal">Vazgeç</button><button id="yedekTamam" class="ana">Kaydet</button></div><button id="yedekIndir" class="genis" style="margin-top:10px">İndirilenler klasörüne indir</button></dialog>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -646,7 +601,6 @@ function el(ad,oz={},...c){const e=document.createElement(ad);
   e.append(...c.filter(x=>x!==null&&x!==undefined));return e}
 const dugme=(t,f,s="")=>el("button",{textContent:t,onclick:f,className:s});
 const sira=(...c)=>el("div",{className:"sira"},...c);
-const kart=(...c)=>el("div",{className:"kart"},...c);
 const baslik=t=>el("h3",{textContent:t});
 const IKON={oynat:"M8 5l11 7-11 7z",dur:"M9 5v14M15 5v14",bitir:"M5 12.5l4.5 4.5L19 7.5",
   sifirla:"M4 4v6h6M5 10a8 8 0 1 1 0 5",sayac:"M12 8v5l3 2M12 4a9 9 0 1 0 .01 0M9 2h6",
@@ -669,11 +623,6 @@ function sor(t){return new Promise(coz=>{const d=$("soru");if(d.open){coz(false)
   $("soruMetni").textContent=t;const bit=v=>{d.close();coz(v)};
   $("evet").onclick=()=>bit(true);$("hayir").onclick=()=>bit(false);d.oncancel=()=>coz(false);d.showModal()})}
 // Yedek: dosya adını ve kaydedilecek yeri kullanıcı seçer
-function yedekSor(varsayilan){return new Promise(coz=>{const d=$("yedekD"),i=$("yedekAd");
-  i.value=varsayilan;const ad=()=>((i.value.trim().replace(/[\\/:*?"<>|]+/g,"_").replace(/\.json$/i,""))||varsayilan)+".json";
-  const bit=v=>{d.close();coz(v)};
-  $("yedekIptal").onclick=()=>bit(null);$("yedekTamam").onclick=()=>bit({ad:ad(),mod:"sec"});$("yedekIndir").onclick=()=>bit({ad:ad(),mod:"indir"});
-  d.oncancel=()=>coz(null);d.showModal();i.focus();i.select()})}
 async function yedekKaydet(ad,veri){
   if(window.PolePos?.kaydet){return await new Promise((coz,red)=>{window.__yedekSonuc=(ok,adi)=>{if(ok)coz(adi||null);else red(Object.assign(new Error(adi?'hata':'iptal'),{name:adi?'Error':'AbortError'}))};window.PolePos.kaydet(ad,veri)})}
   const blob=new Blob([veri],{type:"application/json"});
@@ -740,7 +689,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.50";
+const SURUM="10.51";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -775,7 +724,6 @@ function hedefSn(d){const a=ayar();
   if(d.mod==="geri")return a.geri*60;
   if(d.mod==="pomo")return (d.mola?(d.pomo%4===0?a.uzun:a.mola):a.calisma)*60;
   return 0}
-const toplam=(liste)=>liste.reduce((t,k)=>t+k.sure,0);
 
 // ---------- ses ve ekran ----------
 let ses,kilit;
@@ -885,13 +833,12 @@ function kontrol(){
 
 // ---------- ekranlar ----------
 let sayfa="sayac";
-let haftaGeri=0; // İstatistikte kaç hafta geriye bakılıyor
 // Seçilen haftanın pazartesiden pazara günleri
 function haftaGunleri(geri){
   const t=new Date();t.setHours(12,0,0,0);t.setDate(t.getDate()-(t.getDay()+6)%7-7*geri);
   return Array.from({length:7},(_,i)=>{const g=new Date(t);g.setDate(g.getDate()+i);return g});
 }
-function git(s){haftaGeri=0;stGeri=0;stGun=0;stIsi=0;stGir=true;gecmisGun="";sayfa=s;document.body.classList.remove("odak");scrollTo(0,0);ciz()}
+function git(s){stGeri=0;stGun=0;stIsi=0;stGir=true;gecmisGun="";sayfa=s;document.body.classList.remove("odak");scrollTo(0,0);ciz()}
 // ad, vurgu, açık ton, düğme yazısı, zemin ışığı, zemin
 const TEMALAR=[
   ["Ferrari","#d91e18","#ef3b30","#ffffff","#1f0f10","#08080a","#08080a"],
@@ -1482,7 +1429,7 @@ function sayacUfuk(){
   if(!k.dongu)k.dongu=requestAnimationFrame(ufukDongu);
 }
 function ufukYazi(g,h){
-  const k=uf,d=durum(),run=!!d.bas,{T,n,patla,oran:p}=ufukEvre(g,h);if(!k)return;
+  const k=uf,d=durum(),run=!!d.bas,{n,patla,oran:p}=ufukEvre(g,h);if(!k)return;
   const o=k.v,simdi=performance.now();
   if(o){
     if(run&&!o.run){k.F=1;k.IG=0;k.FL=.5}
@@ -1670,8 +1617,6 @@ function tazele(){
   const bugun=gunSure(gun())+(d.mola?0:g),hedef=ayar().hedef*60;
   const dersBugun=document.querySelector('.dersKart em');
   if(dersBugun){const sn=bugunSure(d.ders)+(d.mola?0:g);dersBugun.textContent=sn>=1?'bugün '+kisa(Math.floor(sn)):'';dersBugun.hidden=sn<1}
-  if($('hedef'))$('hedef').textContent=`Günlük hedef   ${kisa(bugun)} / ${kisa(hedef)}`+(bugun>=hedef?"  ✓":"");
-  if($('dolu'))$('dolu').style.width=Math.min(100,bugun/hedef*100)+'%';
 
   if($('pozK'))$('pozK').textContent='P'+Math.max(1,10-Math.floor(bugun/hedef*9));
   if($('bugunK'))$('bugunK').textContent=kisa(bugun);
@@ -1881,7 +1826,6 @@ function oturumDuzenle(x){
 // Telefonun geri tuşu (APK): önce açık pencereyi kapatır, sonra Sayaç sayfasına döner
 window.geriTusu=()=>{
   if($('soru').open){$('hayir').click();return true}
-  if($('yedekD').open){$('yedekIptal').click();return true}
   const liste=document.querySelector('.dersSayfa');if(liste){liste.close();liste.remove();return true}
   const uyari=document.querySelector('.bayrak');if(uyari){uyari.remove();return true}
   const masa=$('masa');if(masa){masa._ilk=false;masa.querySelector('.mCik').click();return true}
