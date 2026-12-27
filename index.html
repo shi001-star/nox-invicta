@@ -722,7 +722,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.45";
+const SURUM="10.46";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -933,13 +933,15 @@ function sabitle(){
 addEventListener('resize',()=>sabitle());
 function ciz(){
   if(yuklendi&&ayar().tasarim==='kokpit'){const y=ayar();y.tasarim='kadran';koy('ayar',y)}
+  // İlk açılışta eski varsayılan Kadran'ı Zenit'e geçir; Olay Ufku seçimi korunur.
+  if(yuklendi&&!al('zenitIlkKurulum',false)){const y=ayar();if(!y.tasarim||y.tasarim==='kadran'||y.tasarim==='kokpit'){y.tasarim='zenit';koy('ayar',y)}koy('zenitIlkKurulum',true)}
   const kaydirma=scrollY; // yenilenince bulunduğun yerde kal
   gorunumUygula();
   document.body.classList.toggle('odakli',sayfa==='sayac'&&!!durum().bas);
   temaUygula();
   [...$("alt").children].forEach(b=>b.className=b.dataset.s===sayfa?"secili":"");
   $("ekran").replaceChildren();
-  ({sayac:ayar().tasarim==='ufuk'?sayacUfuk:sayacKadran,istatistik,gecmis,ayarlar})[sayfa]();
+  ({sayac:ayar().tasarim==='ufuk'?sayacUfuk:ayar().tasarim==='zenit'?sayacZenit:sayacKadran,istatistik,gecmis,ayarlar})[sayfa]();
   if(sayfa==="sayac"){
     const d=durum();
     $("ekran").querySelector(".cipler.gizle")?.replaceWith(dersSecici(d.ders,x=>{const y=durum();y.ders=x;koy("durum",y);ciz()},d.bas||d.birikmis));
@@ -1473,6 +1475,66 @@ function ufukYazi(g,h){
 }
 // ---------- Kadran: kronograf kadranı ----------
 // Çizgiler ilerlemeyi, ibre saniyeyi gösterir. Alt göstergeler: bugün, pozisyon, tur.
+
+function sayacZenit(){
+  const d=durum(),basladi=d.bas||d.birikmis;
+  if(!dersler().includes(d.ders)){d.ders=dersler()[0];koy('durum',d)}
+  const modlar=modSecici(d,basladi),[kont,ikinci]=yKumanda(d,basladi);
+  const tarih=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
+  const etiket=d.mola?'MOLA ZAMANI':d.mod==='geri'?'GERİ SAYIM':d.mod==='pomo'?'POMODORO':'ODAK SÜRESİ';
+  const aciklama=d.mod==='pomo'?(d.mola?'Kısa bir nefes arası.':(d.pomo+1)+'. çalışma turu'):d.mod==='geri'?'Belirlediğin süreye odaklan.':'Kendi temponda ilerle.';
+  const root=el('main',{id:'zenit','aria-label':'Zenit çalışma sayacı'},
+    el('section',{className:'zIntro'},
+      el('div',{className:'zIntroMeta'},
+        el('span',{className:'zEyebrow'},el('i'), 'ODAK ALANI'),
+        el('span',{className:'zDate',textContent:tarih})),
+      el('h1',{},'Bir konu. ',el('em',{},'Tek odak.')),
+      el('p',{className:'zLead',textContent:'Küçük adımlar, gerçek ilerleme.'})),
+    modlar,
+    el('div',{className:'cipler gizle'}),
+    el('section',{className:'zTimerCard'},
+      el('div',{className:'zTimerTop'},
+        el('span',{className:'zTimerLabel',textContent:etiket}),
+        el('span',{className:'zState',id:'zState',textContent:d.bas?'DEVAM EDİYOR':basladi?'DURAKLATILDI':'HAZIR'})),
+      el('div',{className:'zClock'},
+        el('span',{id:'sure',textContent:'00:00'}),
+        el('small',{id:'salise',textContent:'.00'})),
+      el('div',{className:'zTimerBottom'},
+        el('span',{className:'zTimerDot'}),
+        el('span',{id:'zTimerMeta',textContent:aciklama}),
+        el('span',{className:'zTimerIndex',textContent:'PP / 01'})),
+      el('span',{id:'ust',hidden:true}),
+      el('span',{id:'altyazi',hidden:true})),
+    el('section',{className:'zGoalCard'},
+      el('div',{className:'zGoalHead'},
+        el('div',{},el('span',{className:'zOverline',textContent:'BUGÜNÜN BİRİKİMİ'}),el('b',{textContent:'Günlük hedef'})),
+        el('strong',{id:'zYuzde',textContent:'%0'})),
+      el('div',{className:'zGoalTrack'},el('i',{id:'zGoalFill'})),
+      el('div',{className:'zGoalStats'},
+        el('div',{},el('span',{textContent:'ÇALIŞILAN'}),el('b',{id:'zBugun',textContent:'0 dk'})),
+        el('div',{},el('span',{textContent:'HEDEF'}),el('b',{id:'zHedef',textContent:kisa(ayar().hedef*60)})),
+        el('div',{},el('span',{textContent:'KALAN'}),el('b',{id:'zKalan',textContent:kisa(ayar().hedef*60)})))),
+    el('section',{className:'zControls','aria-label':'Sayaç kontrolleri'},kont,ikinci),
+    turKarti(d),sinavKarti());
+  ekle(root);
+}
+function zenitYazi(g,h){
+  const [a,sl]=sureParca(g,h),sure=$('sure'),salise=$('salise');
+  if(!sure||!salise)return;
+  if(sure.textContent!==a)sure.textContent=a;
+  sure.classList.toggle('uzun',a.length>5);
+  const s=sl?'.'+sl:'';
+  if(salise.textContent!==s)salise.textContent=s;
+  const d=durum();
+  const durumYazi=d.mola?'MOLA':d.bas?'ODAK SÜRÜYOR':g?'DURAKLATILDI':'HAZIR';
+  const durumEl=$('zState');if(durumEl&&durumEl.textContent!==durumYazi)durumEl.textContent=durumYazi;
+  const meta=$('zTimerMeta');
+  if(meta){
+    const yazi=d.mod==='pomo'?(d.mola?'Dinlenme zamanı':(d.pomo+1)+'. çalışma turu'):d.mod==='geri'?'Belirlediğin süreye odaklan.':g?'Bu oturumda '+kisa(g)+' tamamlandı.':'Kendi temponda ilerle.';
+    if(meta.textContent!==yazi)meta.textContent=yazi;
+  }
+}
+
 function sayacKadran(){
   const d=durum(),basladi=d.bas||d.birikmis;
   if(!dersler().includes(d.ders)){d.ders=dersler()[0];koy('durum',d)}
@@ -1627,7 +1689,7 @@ function saliseDongusu(){
   const e=$("sure");if(!e)return;
   const d=durum();if(!d.bas&&!acilisT0)return;
   const g=gecen(d),h=hedefSn(d);
-  ($('ufuk')?ufukYazi:kadranIbre)(g,h);
+  ($('ufuk')?ufukYazi:$('zenit')?zenitYazi:kadranIbre)(g,h);
   const yay=$('yay');if(yay){let oran=h?Math.min(1,g/h):(g%60)/60;if(h)oran=1-oran;yay.style.strokeDashoffset=100-oran*100;yay.style.opacity=oran?1:0;}
 }
 function tazele(){
@@ -1650,6 +1712,7 @@ function tazele(){
   if($('kalanK'))$('kalanK').textContent=bugun>=hedef?'Tamam ✓':kisa(hedef-bugun);
   if($('kd'))kadranTazele(d,g,h,bugun,hedef);
   if($('ufuk'))ufukYazi(g,h);
+  if($('zenit'))zenitYazi(g,h);
 }
 // Büyük rakam, küçük birim: "3 sa 20 dk"
 function sureYaz(sn,sinif){
@@ -1931,7 +1994,7 @@ function ayarlar(){
     catch(e){if(e.name!=="AbortError"&&e.code!=="declined")bildir("Yedek kaydedilemedi.")}}}):null;
 
   ekle(el("div",{className:"marka"},el("b",{textContent:"Ayarlar"})),
-    bolum('Sayaç tasarımı',a.tasarim==='ufuk'?'Olay Ufku':'Kadran',el('div',{className:'secici dort'},...[['kadran','Kadran'],['ufuk','Olay Ufku']].map(([k,t])=>dugme(t,()=>{const y=ayar();y.tasarim=k;koy('ayar',y);ciz()},(a.tasarim||'kadran')===k?'secili':''))),...(a.tasarim==='ufuk'?[el('div',{className:'secici'},...[[true,'Sinema efekti'],[false,'Eski görünüm']].map(([k,t])=>dugme(t,()=>{koy('ufukSinema',k);ciz()},al('ufukSinema',true)===k?'secili':'')))]:[])),
+    bolum('Sayaç tasarımı',a.tasarim==='ufuk'?'Olay Ufku':a.tasarim==='zenit'?'Zenit':'Kadran',el('div',{className:'secici dort'},...[['zenit','Zenit'],['kadran','Kadran'],['ufuk','Olay Ufku']].map(([k,t])=>dugme(t,()=>{const y=ayar();y.tasarim=k;koy('ayar',y);ciz()},(a.tasarim||'kadran')===k?'secili':''))),...(a.tasarim==='ufuk'?[el('div',{className:'secici'},...[[true,'Sinema efekti'],[false,'Eski görünüm']].map(([k,t])=>dugme(t,()=>{koy('ufukSinema',k);ciz()},al('ufukSinema',true)===k?'secili':'')))]:[])),
     bolum("Renk teması",secili,temalar),
     bolum("Süreler ve ses","Hedef "+kisa(a.hedef*60),el("p",{className:"soluk",textContent:"Süreler dakika cinsinden."}),...sureler,satir("Uyarı sesi",sesDugme),satir("Hedef uyarısı saati",uyariSaat,"12 ile 23 arası")),
     bolum("Dersler",dersler().length+" ders",...dersSatirlari,dersEkle),
@@ -1966,4 +2029,149 @@ function istatistikTazele(){
 requestAnimationFrame(saliseDongusu);
 setInterval(()=>{if(yuklendi){kontrol();alarmEsitle();tazele();sadeTazele();bayrakBak();istatistikTazele();hedefUyarisi();if(sayfa==="sayac"&&gun()!==baslikGunu)ciz()}},1000);
 </script>
+
+<style id="zenit-ui">
+/* ZENİT — sakin editoryal çalışma alanı */
+html:has(body:has(#zenit)){background:#f1eee5}
+body:has(#zenit){
+  --z-bg:#f1eee5;--z-paper:#fbfaf6;--z-ink:#1c342c;--z-muted:#79857c;
+  --z-line:rgba(28,52,44,.13);--z-green:#244d3d;--z-copper:#b87352;--z-pale:#e5e0d4;
+  color:var(--z-ink)!important;background:var(--z-bg)!important;
+  padding-top:16px;
+}
+body:has(#zenit)::after{background:linear-gradient(transparent,rgba(241,238,229,.92) 58%)}
+body:has(#zenit) nav{
+  background:rgba(251,250,246,.92);border:1px solid rgba(28,52,44,.12);
+  box-shadow:0 12px 34px rgba(33,48,40,.11);backdrop-filter:blur(22px)
+}
+body:has(#zenit) nav button{color:#79857c}
+body:has(#zenit) nav button.secili{color:#244d3d;background:#e8eee7}
+body:has(#zenit) nav button.secili svg{color:#244d3d}
+body:has(#zenit) #bildirim{background:#244d3d;color:#fbfaf6;border-color:rgba(255,255,255,.16)}
+#ekran:has(#zenit) .ustBas{align-items:center;margin:0 0 13px;padding:0 1px 12px;border-bottom:1px solid rgba(28,52,44,.13)}
+#ekran:has(#zenit) .ustBas>b{font-family:Georgia,serif;font-size:20px;font-weight:600;letter-spacing:.13em;color:#244d3d}
+#ekran:has(#zenit) .takvim{display:flex;align-items:center;gap:8px;color:#718078}
+#ekran:has(#zenit) .takvim strong{font:400 30px Georgia,serif;color:#244d3d}
+#ekran:has(#zenit) .takvim span{display:grid;gap:1px;font-size:10px;letter-spacing:.06em}
+#ekran:has(#zenit) .takvim span b{font-size:11px;color:#244d3d;text-transform:capitalize}
+#zenit{
+  position:relative;isolation:isolate;overflow:hidden;
+  margin:0 -20px -110px;padding:7px 22px calc(132px + env(safe-area-inset-bottom,0px));
+  min-height:calc(100vh - 16px);color:#1c342c;
+  background:
+    radial-gradient(ellipse at 100% 8%,rgba(184,115,82,.10),transparent 37%),
+    radial-gradient(ellipse at 0% 48%,rgba(72,111,86,.07),transparent 43%),
+    #f1eee5;
+}
+#zenit::before{
+  content:"";position:absolute;z-index:-1;right:-124px;top:82px;width:260px;height:260px;
+  border:1px solid rgba(36,77,61,.08);border-radius:50%;
+  box-shadow:0 0 0 18px rgba(36,77,61,.018),0 0 0 38px rgba(36,77,61,.014);
+  pointer-events:none
+}
+#zenit .zIntro{position:relative;margin:2px 0 18px}
+#zenit .zIntroMeta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
+#zenit .zEyebrow{display:inline-flex;align-items:center;gap:8px;color:#537060;font-size:9px;font-weight:750;letter-spacing:.22em}
+#zenit .zEyebrow i{width:7px;height:7px;border-radius:50%;background:#b87352;box-shadow:0 0 0 4px rgba(184,115,82,.12)}
+#zenit .zDate{font-size:10px;letter-spacing:.06em;color:#879187;text-transform:capitalize}
+#zenit .zIntro h1{margin:0;color:#1c342c;font-family:Georgia,'Times New Roman',serif;font-size:clamp(31px,8.8vw,39px);font-weight:400;letter-spacing:-.045em;line-height:1.04}
+#zenit .zIntro h1 em{font-style:italic;color:#b87352}
+#zenit .zLead{margin:8px 0 0;color:#78857b;font-size:12px;letter-spacing:.015em}
+#zenit>.secici{
+  padding:4px;margin:0 0 10px;border:1px solid rgba(28,52,44,.10);
+  border-radius:15px;background:rgba(255,255,255,.42);gap:3px
+}
+#zenit>.secici button{padding:9px 4px;border:0;border-radius:11px;background:transparent;color:#889188;font-size:11px}
+#zenit>.secici button.secili{background:#244d3d;color:#fbfaf6;box-shadow:0 3px 9px rgba(36,77,61,.16)}
+#zenit .dersKapsa{justify-content:flex-start;margin:0 0 12px;padding:0;border:0}
+#zenit .dersKart{display:flex;align-items:center;gap:8px;max-width:100%;padding:5px 2px;text-align:left}
+#zenit .dersKart b{font:600 14px system-ui,sans-serif;letter-spacing:.015em;color:#244d3d}
+#zenit .dersKart b::after{width:6px;height:6px;margin-left:8px;top:-2px;border-color:#b87352}
+#zenit .dersKart em{font-size:10px;letter-spacing:.02em;color:#8a948b}
+#zenit .zTimerCard{
+  position:relative;overflow:hidden;margin:0;padding:21px 20px 17px;
+  border:1px solid rgba(28,52,44,.08);border-radius:27px;
+  background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(250,248,241,.95));
+  box-shadow:0 15px 36px rgba(49,61,48,.075),inset 0 1px 0 #fff
+}
+#zenit .zTimerCard::after{
+  content:"";position:absolute;right:-42px;top:-74px;width:160px;height:160px;border-radius:50%;
+  border:1px solid rgba(184,115,82,.13);box-shadow:0 0 0 13px rgba(184,115,82,.025),0 0 0 28px rgba(184,115,82,.018);
+  pointer-events:none
+}
+#zenit .zTimerTop{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#zenit .zTimerLabel{font-size:9px;font-weight:750;letter-spacing:.2em;color:#738177}
+#zenit .zState{display:inline-flex;align-items:center;gap:6px;font-size:9px;font-weight:750;letter-spacing:.12em;color:#537060}
+#zenit .zState::before{content:"";width:6px;height:6px;border-radius:50%;background:#b8aa91}
+body.odakli #zenit .zState::before{background:#b87352;box-shadow:0 0 0 4px rgba(184,115,82,.12)}
+#zenit .zClock{
+  position:relative;z-index:1;display:flex;align-items:baseline;justify-content:center;
+  margin:25px 0 20px;color:#1c342c;font-variant-numeric:tabular-nums lining-nums;white-space:nowrap
+}
+#zenit .zClock #sure{font:400 clamp(62px,18vw,76px)/.98 Georgia,'Times New Roman',serif;letter-spacing:-.065em;color:#1c342c;text-shadow:none}
+#zenit .zClock #sure.uzun{font-size:clamp(47px,13vw,58px)}
+#zenit .zClock #salise{margin-left:5px;font:italic 20px Georgia,serif;color:#b87352}
+#zenit .zTimerBottom{position:relative;z-index:1;display:flex;align-items:center;gap:8px;padding-top:13px;border-top:1px solid rgba(28,52,44,.10);color:#7a877d;font-size:10px}
+#zenit .zTimerDot{width:5px;height:5px;border-radius:50%;background:#b87352;flex:none}
+#zenit .zTimerIndex{margin-left:auto;color:#a4a99e;font-size:9px;letter-spacing:.12em}
+#zenit .zGoalCard{
+  margin:12px 0 0;padding:17px 18px 15px;border-radius:23px;
+  color:#f5f1e7;background:linear-gradient(135deg,#244d3d,#18382e);
+  box-shadow:0 13px 26px rgba(28,52,44,.13)
+}
+#zenit .zGoalHead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#zenit .zGoalHead>div{display:grid;gap:3px}
+#zenit .zOverline{font-size:8px;font-weight:700;letter-spacing:.19em;color:rgba(245,241,231,.58)}
+#zenit .zGoalHead b{font:400 18px Georgia,serif;color:#fbf8ef}
+#zenit .zGoalHead strong{font:400 28px Georgia,serif;color:#e1b28e}
+#zenit .zGoalTrack{height:5px;margin:14px 0 13px;border-radius:9px;background:rgba(255,255,255,.13);overflow:hidden}
+#zenit .zGoalTrack i{display:block;width:0;height:100%;border-radius:9px;background:linear-gradient(90deg,#c17b59,#e5bd98);transition:width .45s ease}
+#zenit .zGoalStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#zenit .zGoalStats>div{display:grid;gap:4px;min-width:0}
+#zenit .zGoalStats>div+div{padding-left:10px;border-left:1px solid rgba(255,255,255,.13)}
+#zenit .zGoalStats span{font-size:8px;letter-spacing:.14em;color:rgba(245,241,231,.52)}
+#zenit .zGoalStats b{font-size:12px;font-weight:600;color:#f7f3e9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#zenit .zControls{margin:11px 0 0}
+#zenit .kKont{max-width:340px;margin:14px auto 0;align-items:center;gap:12px}
+#zenit .kKont>.etiketli:not(:nth-child(2)){margin-top:0}
+#zenit .kKont .etiketli{gap:7px;color:#7b897f;font-size:9px;letter-spacing:.08em}
+#zenit .kYan{
+  width:54px;height:54px;border:1px solid rgba(36,77,61,.14);border-radius:50%;
+  color:#244d3d;background:rgba(255,255,255,.58);box-shadow:0 5px 14px rgba(36,77,61,.07)
+}
+#zenit .kAna{
+  width:76px;height:76px;border:0;border-radius:50%;color:#fffaf1;
+  background:radial-gradient(circle at 32% 24%,#426e57,#244d3d 68%,#19382e);
+  box-shadow:0 0 0 6px rgba(36,77,61,.09),0 12px 23px rgba(36,77,61,.2)
+}
+#zenit .kAna svg{width:28px;height:28px}
+#zenit .kIkinci{max-width:330px;margin:12px auto 0;gap:8px}
+#zenit .kIkinci button{
+  min-height:38px;border:1px solid rgba(36,77,61,.12);border-radius:99px;
+  background:rgba(255,255,255,.48);color:#627568;font-size:10px;font-weight:650;letter-spacing:.08em
+}
+#zenit .tlKart,#zenit .sKap{
+  background:rgba(255,255,255,.55);border-color:rgba(28,52,44,.10);color:#244d3d;
+  box-shadow:0 8px 22px rgba(33,48,40,.045)
+}
+#zenit .tlOzet,#zenit .tlSatir{border-color:rgba(28,52,44,.10)}
+#zenit .tlKart b,#zenit .sKap b{color:#244d3d}
+#zenit .tlSatir span,#zenit .tlSatir small{color:#78857b}
+#zenit .sKap::before{background:linear-gradient(90deg,transparent,#b87352,transparent)}
+body.odakli #zenit{padding-bottom:30px}
+body.odakli #zenit .zIntro{margin-bottom:14px}
+body.odakli #zenit .zTimerCard{box-shadow:0 12px 28px rgba(49,61,48,.06)}
+@media(max-width:360px){
+  #zenit{padding-left:18px;padding-right:18px}
+  #zenit .zTimerCard{padding:18px 15px 15px}
+  #zenit .zClock #sure{font-size:58px}
+  #zenit .zGoalStats{gap:5px}
+  #zenit .zGoalStats>div+div{padding-left:7px}
+  #zenit .zIntro h1{font-size:30px}
+}
+@media(prefers-reduced-motion:reduce){
+  #zenit .zGoalTrack i{transition:none}
+}
+</style>
+
 </body></html>
