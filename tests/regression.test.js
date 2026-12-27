@@ -73,4 +73,24 @@ test("Olay Ufku bakış düğmeleri yoktur; sahneye dokunarak açı değişir", 
   assert.ok(html.includes("innerWidth<600?1.75:2"));
 });
 
-// 10.50 test doğrulama noktası.
+test("Olay Ufku sinematik modu gözlemevi HUD'u, canlı telemetri ve kamera seçimi içerir", () => {
+  assert.match(html, /const SURUM="10\.63"/);
+  assert.ok(html.includes("function ufukSinemaHudOlustur()"));
+  assert.ok(html.includes("function ufukHudGuncelle(g,h,ev,p)"));
+  assert.ok(html.includes("uHudProgressFill"));
+  assert.ok(html.includes("uHudCameraNo"));
+  assert.ok(html.includes("{ad:'Mercek',E:.82,RL:.3,k:.68}"));
+  assert.ok(html.includes("ufukAciSec((uf.aci+1)%UFUK_ACI.length)"));
+  assert.ok(html.includes("al('ufukSinema',true)!==false"));
+  assert.ok(html.includes("localStorage.setItem('ufukAci'"));
+  assert.match(html, /prefers-reduced-motion:reduce/);
+  assert.doesNotMatch(html, /localStorage\.clear\s*\(/);
+});
+
+test("Sinematik HUD, Odak ekranına taşınır ve mevcut çalışma kayıtlarına dokunmaz", () => {
+  assert.ok(html.includes("const hud=$('uCinemaHud');if(hud)kutu.append(hud)"));
+  assert.ok(html.includes("function ufukHudGuncelle"));
+  assert.ok(html.includes("kayitlariBirlestir"));
+  assert.match(html, /const SURUM="10\.63"/);
+});
+
