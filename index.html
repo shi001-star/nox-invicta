@@ -559,6 +559,10 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .gpBos .bolum{width:100%;text-align:left}
 .gpBos .bolumBas{justify-content:space-between}
 
+/* Olay Ufku: ders adı ortada; çalışırken çerçevesiz sade yazı */
+#ekran:has(#ufuk) .dersKapsa{margin-left:auto;margin-right:auto}
+body.odakli #ekran:has(#ufuk) .dersKapsa{border-color:transparent;background:none;box-shadow:none}
+
 /* Sayaç başlayınca ders seçici küçülür */
 #ekran .dersKapsa .dersKart.kilitli{padding:6px 12px;gap:2px}
 #ekran .dersKapsa .dersKart.kilitli b{font-size:15px!important}
@@ -724,7 +728,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.59";
+const SURUM="10.60";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
