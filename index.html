@@ -615,27 +615,22 @@ input,textarea{-webkit-user-select:text;user-select:text}
 #ekran .secici+.secici{margin-top:8px}
 
 
-/* Olay Ufku 10.49 — tek tipografi, erişilebilir bakış seçimi ve dengeli mobil sahne. */
-#ekran:has(#ufuk) .tSaat{margin-top:0;padding:4px 0 0}
-#ekran:has(#ufuk) .tSaat::after{width:min(34vw,150px);margin:13px auto 4px;opacity:.72}
+/* Olay Ufku 10.50 — sade sahne, dengeli sayaç ve rahat kontrol aralığı. */
+#ekran:has(#ufuk) .tSaat{margin-top:0;padding:0}
+#ekran:has(#ufuk) .tSaat::after{width:min(34vw,150px);margin:12px auto 4px;opacity:.72}
 #ekran:has(#ufuk) .uRakam{min-height:clamp(72px,19vw,94px);gap:0}
 #ekran:has(#ufuk) .uRakam #sure{font-size:clamp(64px,20vw,88px);letter-spacing:-.045em;font-weight:200;line-height:1.04}
 #ekran:has(#ufuk) .uRakam.uzun #sure{font-size:clamp(48px,15.5vw,66px);letter-spacing:-.035em}
 #ekran:has(#ufuk) .uRakam #salise{font-size:clamp(18px,5.5vw,25px);font-weight:300;opacity:.9}
 #ekran:has(#ufuk) .uEvre{min-height:17px;gap:10px}
 #ekran:has(#ufuk) .uEvre i{display:block;width:clamp(18px,7vw,42px);opacity:.8}
-#ufuk{height:clamp(220px,36vh,350px);height:clamp(220px,36svh,350px);margin-inline:-20px;overflow:visible}
+#ufuk{height:clamp(220px,36vh,350px);height:clamp(220px,36svh,350px);margin:0 -20px -4px;overflow:visible}
 #ufuk canvas.uSahne{z-index:-1}
-.uBakislar{position:relative;z-index:2;display:flex;justify-content:center;gap:7px;margin:-3px auto 8px;padding:0 8px}
-.uBakisBtn{min-width:0;min-height:34px;padding:0 14px;border:1px solid rgba(232,200,138,.18);border-radius:99px;background:rgba(12,10,12,.58);color:#b8aa91;font:600 9px/1 system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase;transition:background .2s,border-color .2s,color .2s,transform .2s}
-.uBakisBtn.secili{border-color:rgba(232,200,138,.62);background:linear-gradient(180deg,rgba(217,179,108,.2),rgba(217,179,108,.07));color:#f4dfb7;box-shadow:inset 0 1px 0 rgba(255,240,214,.09),0 0 18px rgba(217,179,108,.08)}
-.uBakisBtn:active{transform:scale(.96)}
-.uBakisBtn:focus-visible{outline:2px solid #f0d9a8;outline-offset:3px}
-#ekran:has(#ufuk) .tKumanda{margin-top:10px}
-#ekran:has(#ufuk) .tOzet{margin-top:15px;padding:14px 12px;gap:8px}
+#ekran:has(#ufuk) .tKumanda{margin-top:12px}
+#ekran:has(#ufuk) .tOzet{margin-top:14px;padding:14px 12px;gap:8px}
 #ekran:has(#ufuk) .tOzet span{font-size:9px;letter-spacing:.12em}
 #ekran:has(#ufuk) .tOzet b{font-size:clamp(17px,5vw,21px);font-weight:350}
-@media(max-width:360px){#ufuk{height:225px}.uBakislar{gap:5px}.uBakisBtn{padding-inline:10px;font-size:8px;letter-spacing:.1em}#ekran:has(#ufuk) .uRakam #sure{font-size:clamp(58px,18vw,68px)}}
+@media(max-width:360px){#ufuk{height:225px}#ekran:has(#ufuk) .uRakam #sure{font-size:clamp(58px,18vw,68px)}}
 @media(prefers-reduced-motion:reduce){#ekran:has(#ufuk) *,#ufuk~.tKumanda *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}body.odakli #ufuk~.tKumanda .kAna::before{animation:none}}
 </style>
 
@@ -745,7 +740,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.49";
+const SURUM="10.50";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1410,8 +1405,7 @@ function ufukDokunma(alan,serbest){
     uf.elle=performance.now();uf.AZ+=dx*.012;uf.TS+=dx*.004;uf.hiz=dx*.012;if(serbest){uf.egim=Math.max(-.6,Math.min(1.3,uf.egim+dy*.006));uf.dokun=performance.now()}});
   alan.addEventListener('pointercancel',()=>{bas=false});
   alan.addEventListener('pointerup',()=>{if(!bas||!uf)return;bas=false;if(yol>8)return;
-    ufukAciSec((uf.aci+1)%UFUK_ACI.length);uf.egim=0;
-    const ad=alan.querySelector('.uAd');if(ad){ad.textContent=UFUK_ACI[uf.aci].ad;ad.classList.remove('gor');void ad.offsetWidth;ad.classList.add('gor')}});
+    ufukAciSec((uf.aci+1)%UFUK_ACI.length);uf.egim=0});
 }
 // Yalnızca ekrandayken çizer: çalışırken saniyede 30, dururken 24, bir süre sonra 12 kare
 function ufukDongu(z){
@@ -1470,7 +1464,8 @@ function ufukAciSec(indeks){
   const i=((indeks%UFUK_ACI.length)+UFUK_ACI.length)%UFUK_ACI.length,a=UFUK_ACI[i];
   k.aci=i;k.E=a.E;k.RL=a.RL;k.k=a.k;k.elle=performance.now();k.egim=0;
   try{localStorage.setItem('ufukAci',String(i))}catch{}
-  const alan=$('ufuk');if(alan){alan.querySelectorAll('.uBakisBtn').forEach((b,n)=>{const secili=n===i;b.classList.toggle('secili',secili);b.setAttribute('aria-pressed',String(secili))});const ad=alan.querySelector('.uAd');if(ad){ad.textContent=a.ad;ad.classList.remove('gor');void ad.offsetWidth;ad.classList.add('gor')}}
+  const ad=$('ufuk')?.querySelector('.uAd');
+  if(ad){ad.textContent=a.ad;ad.classList.remove('gor');void ad.offsetWidth;ad.classList.add('gor')}
 }
 function sayacUfuk(){
   const d=durum(),basladi=d.bas||d.birikmis;
@@ -1480,8 +1475,7 @@ function sayacUfuk(){
   const hucre=(e,id)=>el('div',{},el('span',{textContent:e}),el('b',{id,textContent:'–'}));
   const alan=el('div',{id:'ufuk'},$('sade')?null:k.cv,el('span',{className:'uAd'}));
   ufukDokunma(alan,false);
-  const bakislar=el('div',{className:'uBakislar','aria-label':'Kara delik bakış açısı'},...UFUK_ACI.map((a,i)=>el('button',{type:'button',className:'uBakisBtn'+(i===k.aci?' secili':''),textContent:a.ad,'aria-pressed':String(i===k.aci),onclick:()=>ufukAciSec(i)})));
-  ekle(...[modlar,el('div',{className:'cipler gizle'}),alan,bakislar,
+  ekle(...[modlar,el('div',{className:'cipler gizle'}),alan,
     el('div',{className:'tSaat'},el('div',{className:'uEvre'},el('i'),el('div',{id:'tEvre'}),el('i')),el('div',{className:'uRakam'},el('span',{id:'sure'}),el('small',{id:'salise'})),el('span',{id:'altyazi',hidden:true}),el('span',{id:'ust',hidden:true}),el('span',{id:'yay',hidden:true})),
     el('div',{className:'tKumanda'},kont,ikinci),turKarti(d),
     el('div',{className:'gizle tOzet'},hucre('Bugün','bugunK'),hucre('Hedefe kalan','kalanK')),sinavKarti()].filter(Boolean));
