@@ -59,8 +59,8 @@ test("AKIŞ tasarımı kaldırılmıştır; mevcut sayaçlar ve kayıt koruması
   assert.doesNotMatch(html, /sayacAkis|akIsYazi|akSahne|akGunDolum|akSivi|akIlerleme|akisRoot|Akış/);
   assert.match(html, /function sayacKadran\(\)/);
   assert.match(html, /function sayacUfuk\(\)/);
-  assert.match(html, /function sayacZenit\\(\\)/);
-  assert.match(html, /ayar\\(\\)\\.tasarim===\'zenit\'\\?sayacZenit/);
+  assert.match(html, /function sayacZenit\(\)/);
+  assert.match(html, /ayar\(\)\.tasarim==='zenit'\?sayacZenit/);
   assert.match(html, /zenitIlkKurulum/);
   assert.doesNotMatch(html, /localStorage\.clear\s*\(/);
 });
