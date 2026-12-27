@@ -591,63 +591,11 @@ input,textarea{-webkit-user-select:text;user-select:text}
 @media(max-width:360px){#ufuk{height:225px}#ekran:has(#ufuk) .uRakam #sure{font-size:clamp(58px,18vw,68px)}}
 @media(prefers-reduced-motion:reduce){#ekran:has(#ufuk) *,#ufuk~.tKumanda *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}body.odakli #ufuk~.tKumanda .kAna::before{animation:none}}
 
-/* ===== 10.63 · Olay Ufku / Sinematik gözlemevi ===== */
+/* Sinematik görünüm: derinlik ve kenar gölgesi */
 #ufuk.uSinema{isolation:auto;overflow:visible}
 #ufuk.uSinema::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(3,4,8,.48),transparent 24%,transparent 70%,rgba(3,4,8,.42)),
     radial-gradient(90% 78% at 50% 46%,transparent 48%,rgba(2,3,7,.2) 100%)}
-.uCinemaHud{position:absolute;inset:0;z-index:2;pointer-events:none;color:#f3e7d2;font-variant-numeric:tabular-nums}
-.uHudTop{position:absolute;top:12px;left:24px;right:24px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.uHudBrand{display:flex;align-items:center;gap:8px;min-width:0}
-.uHudEmblem{width:22px;height:22px;flex:none;display:grid;place-items:center;border:1px solid rgba(239,207,157,.38);border-radius:50%;font-size:12px;color:#f2d6a5;text-shadow:0 0 12px rgba(232,177,101,.8);box-shadow:0 0 18px rgba(205,139,66,.12)}
-.uHudBrand>div{display:grid;gap:3px;min-width:0}
-.uHudBrand b{font-size:8px;font-weight:650;letter-spacing:.22em;white-space:nowrap}
-.uHudBrand small{font-size:7px;letter-spacing:.2em;color:rgba(220,205,180,.56);white-space:nowrap}
-.uHudLive{display:flex;align-items:center;gap:6px;flex:none;padding:5px 8px;border:1px solid rgba(230,194,143,.17);border-radius:99px;background:rgba(5,6,10,.3);font-size:7px;letter-spacing:.16em;color:rgba(244,224,193,.74)}
-.uHudLive i{width:5px;height:5px;border-radius:50%;background:#9b8b70;box-shadow:0 0 0 3px rgba(190,157,113,.1)}
-.uCinemaHud[data-state="live"] .uHudLive i{background:#e7bd79;box-shadow:0 0 0 3px rgba(231,189,121,.12),0 0 11px rgba(231,189,121,.8);animation:uHudPulse 2.4s ease-in-out infinite}
-.uCinemaHud[data-state="mola"] .uHudLive i{background:#8cbda9;box-shadow:0 0 0 3px rgba(140,189,169,.1),0 0 10px rgba(140,189,169,.5)}
-.uHudFrame{position:absolute;inset:8px 15px 12px;pointer-events:none}
-.uHudCorner{position:absolute;width:17px;height:17px;opacity:.66}
-.uHudTL{top:0;left:0;border-top:1px solid rgba(235,202,153,.54);border-left:1px solid rgba(235,202,153,.54)}
-.uHudTR{top:0;right:0;border-top:1px solid rgba(235,202,153,.54);border-right:1px solid rgba(235,202,153,.54)}
-.uHudBL{bottom:0;left:0;border-bottom:1px solid rgba(235,202,153,.4);border-left:1px solid rgba(235,202,153,.4)}
-.uHudBR{bottom:0;right:0;border-bottom:1px solid rgba(235,202,153,.4);border-right:1px solid rgba(235,202,153,.4)}
-.uHudSweep{position:absolute;left:17px;right:17px;top:0;height:1px;opacity:0;
-  background:linear-gradient(90deg,transparent,rgba(238,203,155,.4),transparent);animation:uHudSweep 8.5s ease-in-out infinite}
-.uHudBottom{position:absolute;left:25px;right:25px;bottom:20px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.uHudReadout{display:grid;gap:4px;min-width:0;text-shadow:0 1px 8px #000}
-.uHudEyebrow{font-size:7px;letter-spacing:.22em;color:rgba(220,203,175,.58)}
-.uHudView{font:400 16px/1 Georgia,serif;letter-spacing:.1em;color:#f1d7ad;text-transform:uppercase}
-.uHudPhase{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:7px;letter-spacing:.17em;color:rgba(239,222,195,.78)}
-.uHudCamera{pointer-events:auto;flex:none;display:flex;align-items:center;gap:8px;min-height:31px;margin:0;padding:5px 9px;border:1px solid rgba(235,202,153,.28);border-radius:99px;background:rgba(5,6,10,.52);color:#e9d2ad;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);font-size:7px;letter-spacing:.14em}
-.uHudCamera:active{transform:scale(.96);background:rgba(223,177,112,.12)}
-.uHudCamera b{font-size:8px;font-weight:600;letter-spacing:.08em;color:#fff0d3}
-.uHudCamera span:last-child{font-size:14px;line-height:1;color:#eacb99}
-.uHudTrack{position:absolute;left:25px;right:25px;bottom:10px;height:1px;background:rgba(235,202,153,.16);overflow:hidden}
-.uHudTrack i{display:block;width:100%;height:100%;transform:scaleX(0);transform-origin:left center;background:linear-gradient(90deg,#9c683f,#f3d8a8);box-shadow:0 0 8px rgba(227,177,109,.8)}
-.uHudPct{position:absolute;right:25px;bottom:55px;font-size:7px;letter-spacing:.12em;color:rgba(233,212,179,.58)}
-.uCinemaHud.degisti .uHudReadout,.uCinemaHud.degisti .uHudLive{animation:uHudChange .42s ease-out}
-.uCinemaHud.degisti .uHudFrame{animation:uHudFrame .55s ease-out}
-@keyframes uHudPulse{50%{opacity:.45;box-shadow:0 0 0 5px rgba(231,189,121,0)}}
-@keyframes uHudSweep{0%,8%{top:0;opacity:0}18%{opacity:.55}84%{opacity:.2}100%{top:calc(100% - 1px);opacity:0}}
-@keyframes uHudChange{from{opacity:.2;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
-@keyframes uHudFrame{from{opacity:.18;filter:drop-shadow(0 0 8px #d9ae72)}to{opacity:.66;filter:none}}
-.sade:has(canvas.uSahne) .uCinemaHud{position:absolute;inset:0;z-index:2}
-.sade:has(canvas.uSahne) .uHudTop{top:calc(env(safe-area-inset-top,0px) + 22px);left:30px;right:30px}
-.sade:has(canvas.uSahne) .uHudBottom{left:30px;right:30px;bottom:calc(env(safe-area-inset-bottom,0px) + 30px)}
-.sade:has(canvas.uSahne) .uHudTrack{left:30px;right:30px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
-.sade:has(canvas.uSahne) .uHudPct{right:30px;bottom:calc(env(safe-area-inset-bottom,0px) + 66px)}
-@media(max-width:360px){
-  .uHudTop{left:21px;right:21px;top:10px}
-  .uHudBrand b{font-size:7px;letter-spacing:.16em}
-  .uHudBrand small{font-size:6px;letter-spacing:.13em}
-  .uHudBottom{left:21px;right:21px;bottom:18px}
-  .uHudCamera{gap:5px;padding:5px 7px}
-}
-@media(prefers-reduced-motion:reduce){
-  .uCinemaHud *,.uCinemaHud::before{animation:none!important;transition:none!important}
-}
 
 
 #ekran.gecis{animation:sayfaGecis .34s ease both}
@@ -791,7 +739,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.63";
+const SURUM="10.64";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1528,7 +1476,7 @@ function ufukMotor(){
   return {cv,gl,boyutla,boya};
 }
 // Bakış açıları: ekrana dokununca sırayla değişir
-const UFUK_ACI=[{ad:'Ufuk',E:.125,RL:.2,k:.36},{ad:'Yörünge',E:.42,RL:.12,k:.43},{ad:'Kutup',E:1.3,RL:0,k:.55},{ad:'Mercek',E:.82,RL:.3,k:.68}];
+const UFUK_ACI=[{ad:'Ufuk',E:.125,RL:.2,k:.36},{ad:'Yörünge',E:.42,RL:.12,k:.43},{ad:'Kutup',E:1.3,RL:0,k:.55}];
 let uf=null;
 // Kronometrede her 25 dakikada yeni bir kuasar: kaçıncısı, bu turun ne kadarı doldu, patlama sürüyor mu
 function ufukEvre(g,h){
@@ -1581,8 +1529,8 @@ function ufukDongu(z){
   else k.cv.style.cssText=`width:${G}px;height:${Y}px`;
   // süre uzadıkça delik büyür (90 dakikada en büyük hâli)
   k.buyu=(k.buyu||.95)+(.95+.19*Math.min(1,g/5400)-(k.buyu||.95))*yum(1.2);
-  const sinema=al('ufukSinema',true)!==false,nefes=sinema&&!k.reduce?1+Math.sin(simdi*.00011)*.008:1;
-  boy*=k.buyu*nefes;
+  const sinema=al('ufukSinema',true)!==false;
+  boy*=k.buyu;
   const oran=Math.min(devicePixelRatio||1,innerWidth<600?1.75:2)*k.kalite,W=Math.round(G*oran),H=Math.round(Y*oran);
   k.m.boyutla(W,H);
   // durum geçişleri yumuşaktır; duraklayınca zaman neredeyse durur
@@ -1619,46 +1567,8 @@ function ufukAciSec(indeks){
   k.aci=i;k.E=a.E;k.RL=a.RL;k.k=a.k;k.elle=performance.now();k.egim=0;
   k.FL=Math.max(k.FL,.55);k.F=Math.max(k.F,.28);
   try{localStorage.setItem('ufukAci',String(i))}catch{}
-  const hud=$('uCinemaHud');if(hud){hud.classList.remove('degisti');void hud.offsetWidth;hud.classList.add('degisti')}
   const ad=$('ufuk')?.querySelector('.uAd');
   if(ad){ad.textContent=a.ad;ad.classList.remove('gor');void ad.offsetWidth;ad.classList.add('gor')}
-}
-function ufukSinemaHudOlustur(){
-  const kamera=el('button',{type:'button',className:'uHudCamera',ariaLabel:'Kamera açısını değiştir',
-    onclick:()=>ufukAciSec((uf.aci+1)%UFUK_ACI.length)},
-    el('span',{textContent:'KAMERA'}),el('b',{id:'uHudCameraNo',textContent:'01 / 04'}),el('span',{textContent:'↗'}));
-  return el('div',{className:'uCinemaHud',id:'uCinemaHud',role:'group',ariaLabel:'Sinematik gözlemevi bilgileri'},
-    el('div',{className:'uHudTop'},
-      el('div',{className:'uHudBrand'},el('span',{className:'uHudEmblem',textContent:'✦'}),
-        el('div',{},el('b',{textContent:'DERİN UZAY GÖZLEMEVİ'}),el('small',{textContent:'POLE POSITION  /  GÖZLEM 001'}))),
-      el('div',{className:'uHudLive'},el('i'),el('span',{id:'uHudStatus',textContent:'SİSTEM HAZIR'}))),
-    el('div',{className:'uHudFrame'},el('span',{className:'uHudCorner uHudTL'}),el('span',{className:'uHudCorner uHudTR'}),
-      el('span',{className:'uHudCorner uHudBL'}),el('span',{className:'uHudCorner uHudBR'}),el('i',{className:'uHudSweep'})),
-    el('div',{className:'uHudBottom'},
-      el('div',{className:'uHudReadout'},el('span',{className:'uHudEyebrow',textContent:'AKTİF KAMERA'}),
-        el('b',{className:'uHudView',id:'uHudViewName',textContent:'UFUK'}),
-        el('span',{className:'uHudPhase',id:'uHudPhase',textContent:'İLK TEMAS'})),kamera),
-    el('div',{className:'uHudPct',id:'uHudPct',textContent:'00%'}),
-    el('div',{className:'uHudTrack'},el('i',{id:'uHudProgressFill'})));
-}
-function ufukHudGuncelle(g,h,ev,p){
-  const hud=$('uCinemaHud'),k=uf,d=durum();if(!hud||!k)return;
-  const durumYazi=d.mola?'MOLA EVRESİ':d.bas?'CANLI GÖZLEM':g>0?'SİNYAL BEKLEMEDE':'GÖZLEMEVİ HAZIR';
-  const durumKod=d.mola?'mola':d.bas?'live':g>0?'paused':'ready';
-  const kamera=UFUK_ACI[k.aci]||UFUK_ACI[0];
-  const no=String(k.aci+1).padStart(2,'0')+' / '+String(UFUK_ACI.length).padStart(2,'0');
-  const phase=d.mola?'SOĞUMA EVRESİ':String(ev).toLocaleUpperCase('tr-TR');
-  const metric=d.mod==='pomo'?'POMODORO':d.mod==='geri'?'GERİ SAYIM':'KRONOMETRE';
-  if(hud.dataset.state!==durumKod||hud.dataset.phase!==phase||hud.dataset.camera!==String(k.aci)){
-    hud.dataset.state=durumKod;hud.dataset.phase=phase;hud.dataset.camera=String(k.aci);
-    hud.classList.remove('degisti');void hud.offsetWidth;hud.classList.add('degisti');
-  }
-  const yaz=(id,s)=>{const e=$(id);if(e&&e.textContent!==s)e.textContent=s};
-  yaz('uHudStatus',durumYazi);yaz('uHudCameraNo',no);yaz('uHudViewName',kamera.ad);
-  yaz('uHudPhase',phase+'  /  '+metric);
-  yaz('uHudPct',String(Math.round(Math.max(0,Math.min(1,p))*100)).padStart(2,'0')+'%');
-  const dolum=$('uHudProgressFill'),yuzde=Math.round(Math.max(0,Math.min(1,p))*100);
-  if(dolum&&dolum.dataset.yuzde!==String(yuzde)){dolum.dataset.yuzde=String(yuzde);dolum.style.transform='scaleX('+(yuzde/100)+')'}
 }
 function sayacUfuk(){
   const d=durum(),basladi=d.bas||d.birikmis;
@@ -1667,8 +1577,7 @@ function sayacUfuk(){
   if(acilisT0){k.dal=performance.now();acilisT0=0}
   const hucre=(e,id)=>el('div',{},el('span',{textContent:e}),el('b',{id,textContent:'–'}));
   const sinema=al('ufukSinema',true)!==false;
-  const hud=sinema&&!$('sade')?ufukSinemaHudOlustur():null;
-  const alan=el('div',{id:'ufuk',className:sinema?'uSinema':''},$('sade')?null:k.cv,el('span',{className:'uAd'}),hud);
+  const alan=el('div',{id:'ufuk',className:sinema?'uSinema':''},$('sade')?null:k.cv,el('span',{className:'uAd'}));
   ufukDokunma(alan,false);
   ekle(...[modlar,alan,
     el('div',{className:'tSaat'},el('div',{className:'cipler gizle'}),el('div',{className:'uEvre'},el('i'),el('div',{id:'tEvre'}),el('i')),el('div',{className:'uRakam'},el('span',{id:'sure'}),el('small',{id:'salise'})),el('span',{id:'altyazi',hidden:true}),el('span',{id:'ust',hidden:true}),el('span',{id:'yay',hidden:true})),
@@ -1693,7 +1602,6 @@ function ufukYazi(g,h){
   const ev=d.mola?'Mola':patla?'Kuasar'+(n>1?' ×'+n:''):(!g?'Sessizlik':!run?'Zaman durdu':p<.33?'Yörüngede':p<.75?'Disk ısınıyor':'Olay ufku')+(n?' · ✦'+n:'');
   if($('tEvre').textContent!==ev)$('tEvre').textContent=ev;
   $('tEvre').closest('.tSaat').classList.toggle('mola',!!d.mola);
-  ufukHudGuncelle(g,h,ev,p);
 }
 // ---------- Kadran: kronograf kadranı ----------
 // Çizgiler ilerlemeyi, ibre saniyeyi gösterir. Alt göstergeler: bugün, pozisyon, tur.
@@ -1828,7 +1736,6 @@ function sadeMod(){
   document.body.append(kutu);
   if(ayar().tasarim==='ufuk'&&uf&&uf.m){
     kutu.prepend(uf.cv);
-    const hud=$('uCinemaHud');if(hud)kutu.append(hud);
     ufukDokunma(kutu,true);uf.dal=performance.now();if(!uf.dongu)uf.dongu=requestAnimationFrame(ufukDongu)
   }
   sadeTazele();uyandir();
@@ -2169,7 +2076,7 @@ function ayarlar(){
     catch(e){if(e.name!=="AbortError"&&e.code!=="declined")bildir("Yedek kaydedilemedi.")}}}):null;
 
   ekle(el("div",{className:"marka"},el("b",{textContent:"Ayarlar"})),
-    bolum('Sayaç tasarımı',a.tasarim==='ufuk'?'Olay Ufku':'Kadran',el('div',{className:'secici'},...[['kadran','Kadran'],['ufuk','Olay Ufku']].map(([k,t])=>dugme(t,()=>{const y=ayar();y.tasarim=k;koy('ayar',y);ciz()},(a.tasarim||'kadran')===k?'secili':''))),...(a.tasarim==='ufuk'?[el('div',{className:'secici'},...[[true,'Sinematik mod'],[false,'Klasik mod']].map(([k,t])=>dugme(t,()=>{koy('ufukSinema',k);ciz()},al('ufukSinema',true)===k?'secili':'')))]:[])),
+    bolum('Sayaç tasarımı',a.tasarim==='ufuk'?'Olay Ufku':'Kadran',el('div',{className:'secici'},...[['kadran','Kadran'],['ufuk','Olay Ufku']].map(([k,t])=>dugme(t,()=>{const y=ayar();y.tasarim=k;koy('ayar',y);ciz()},(a.tasarim||'kadran')===k?'secili':''))),...(a.tasarim==='ufuk'?[el('div',{className:'secici'},...[[true,'Sinema efekti'],[false,'Eski görünüm']].map(([k,t])=>dugme(t,()=>{koy('ufukSinema',k);ciz()},al('ufukSinema',true)===k?'secili':'')))]:[])),
     bolum("Renk teması",secili,temalar),
     bolum("Süreler ve ses","Hedef "+kisa(a.hedef*60),el("p",{className:"soluk",textContent:"Süreler dakika cinsinden."}),...sureler,satir("Uyarı sesi",sesDugme),sessizSatir,satir("Hedef uyarısı saati",uyariSaat,"12 ile 23 arası")),
     bolum("Dersler",dersler().length+" ders",...dersSatirlari,dersEkle),
