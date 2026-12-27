@@ -53,3 +53,16 @@ test("kronometre çalışan ve duraklatılmış süreyi doğru hesaplar", () => 
   assert.equal(gecen({ birikmis: 2000, bas: 3000 }), 4);
   assert.equal(gecen({ birikmis: 2500, bas: 0 }), 2.5);
 });
+
+test("AKIŞ üçüncü sayaç tasarımı, ilerleme animasyonu ve eski tasarımlarla birlikte bulunur", () => {
+  assert.match(html, /const SURUM="10\.44"/);
+  assert.match(html, /function sayacAkis\(\)/);
+  assert.match(html, /function akIsYazi\(g,h\)/);
+  assert.match(html, /\['akis','Akış'\]/);
+  assert.match(html, /tasarim==='akis'\?sayacAkis/);
+  assert.match(html, /id="akSivi"/);
+  assert.match(html, /id="akIlerleme"/);
+  assert.match(html, /function sayacKadran\(\)/);
+  assert.match(html, /function sayacUfuk\(\)/);
+  assert.doesNotMatch(html, /localStorage\.clear\s*\(/);
+});
