@@ -721,7 +721,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.40";
+const SURUM="10.41";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1763,38 +1763,10 @@ function gunZamani(g){const n=new Date(),t=new Date(g+"T12:00");t.setHours(n.get
 function gecmis(){
   const k=kayitlar(),bugun=gun();
   if(!dersler().includes(elle.ders))elle.ders=dersler()[0];
-  const toplamSn=k.reduce((t,x)=>t+x.sure,0),gunler=new Set(k.map(x=>gun(x.zaman)));
-  let seri=0,baslangic=gunler.has(bugun)?0:1;
-  for(let i=baslangic;i<3650;i++){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-i);if(gunler.has(gun(d)))seri++;else break}
   const baslik=el("div",{className:"gpBaslik"},el("div",{},
     el("h2",{textContent:"Geçmiş"}),el("p",{textContent:"Her oturum, hedefe biraz daha yakın."})),
     el("span",{className:"gpOturumRozet",textContent:k.length+" OTURUM"}));
-  const hero=el("section",{className:"gpHero"},
-    el("div",{className:"gpHeroUst"},el("span",{textContent:"TOPLAM ÇALIŞMA"}),el("span",{textContent:"✦  İSTİKRAR"})),
-    el("div",{className:"gpBuyukSure",textContent:kisa(toplamSn)}),
-    el("div",{className:"gpHeroAlt",textContent:k.length?gunler.size+" farklı günde biriktirdin":"İlk oturumun burada parlayacak."}),
-    el("div",{className:"gpMiniOzet"},
-      el("div",{},el("b",{textContent:String(gunler.size)}),el("span",{textContent:"ÇALIŞILAN GÜN"})),
-      el("div",{},el("b",{textContent:String(k.length)}),el("span",{textContent:"OTURUM"})),
-      el("div",{},el("b",{textContent:seri+" gün"}),el("span",{textContent:"GÜNCEL SERİ"}))));
-  ekle(baslik,hero);
-  const hafta=Array.from({length:7},(_,i)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(6-i));return gun(d)});
-  const haftaTop=hafta.map(g=>k.filter(x=>gun(x.zaman)===g).reduce((t,x)=>t+x.sure,0));
-  const enYuksek=Math.max(1,...haftaTop);
-  const haftaKutusu=el("section",{className:"gpHafta"},
-    el("div",{className:"gpBolumBas"},el("div",{},el("b",{textContent:"Son 7 gün"}),el("small",{textContent:"Ritmini gör, devamını getir."})),
-      el("span",{className:"gpHaftaTop",textContent:kisa(haftaTop.reduce((a,b)=>a+b,0))})),
-    el("div",{className:"gpGrafik"},...hafta.map((g,i)=>{
-      const aktif=haftaTop[i]>0,sec=g===(gecmisGun||bugun);
-      const sutun=el("button",{type:"button",className:"gpGun"+(aktif?" aktif":"")+(sec?" sec":""),
-        ariaLabel:new Date(g+"T12:00").toLocaleDateString("tr-TR",{day:"numeric",month:"long"})+" "+kisa(haftaTop[i]),
-        onclick:()=>{gecmisGun=g;ciz()}},
-        el("span",{className:"gpBarAlan"},el("i",{style:"height:"+Math.max(4,haftaTop[i]/enYuksek*100)+"%"})),
-        el("b",{textContent:["Paz","Pzt","Sal","Çar","Per","Cum","Cmt"][new Date(g+"T12:00").getDay()]}),
-        el("small",{textContent:haftaTop[i]?kisa(haftaTop[i]):"·"}));
-      return sutun;
-    })));
-  ekle(haftaKutusu);
+  ekle(baslik);
   const cipler=dersSecici(elle.ders,x=>{elle.ders=x;ciz()});
   const dk=el("input",{type:"number",min:1,max:1440,value:elle.dk,ariaLabel:"Dakika",className:"dakika"});
   const hizli=[15,30,45,60].map(n=>el("button",{textContent:n,className:n===Number(elle.dk)?"secili": "",onclick:()=>{dk.value=n;isaretle()}}));
@@ -1855,8 +1827,7 @@ function gecmis(){
         })));
   })):el("div",{className:"gpGunBos"},el("span",{textContent:"Bu gün pist sessiz."}),
     el("small",{textContent:"İstersen aşağıdan geçmişe dönük bir oturum ekleyebilirsin."}));
-  ekle(el("div",{className:"gpGunBaslik"},el("div",{},el("span",{className:"gpBolumUst",textContent:"GÜN GÜN İLERLE"}),el("b",{textContent:"Takvim"})),
-    el("span",{className:"soluk",textContent:"Kaydı olan günler ve boş günler"})),sekme,gunKart,kayitListe,ekleme);
+  ekle(sekme,gunKart,kayitListe,ekleme);
 }
 // Geçmişteki bir oturumun dersini ve süresini değiştirme
 function oturumDuzenle(x){
