@@ -55,7 +55,7 @@ test("kronometre çalışan ve duraklatılmış süreyi doğru hesaplar", () => 
 });
 
 test("Özel sayaç tasarımı kaldırılmıştır; Kadran, Olay Ufku ve kayıtlar korunur", () => {
-  assert.ok(html.includes('const SURUM="10.49"'));
+  assert.ok(html.includes('const SURUM="10.50"'));
   assert.doesNotMatch(html, /sayacZenit|zenitYazi|zenit-ui|zGoalFill|zenitIlkKurulum|Zenit/);
   assert.ok(html.includes("function sayacKadran()"));
   assert.ok(html.includes("function sayacUfuk()"));
@@ -63,14 +63,14 @@ test("Özel sayaç tasarımı kaldırılmıştır; Kadran, Olay Ufku ve kayıtla
   assert.doesNotMatch(html, /localStorage\.clear\s*\(/);
 });
 
-test("Olay Ufku bakış açıları görünür, seçilebilir ve tercih kalıcıdır", () => {
+test("Olay Ufku bakış düğmeleri yoktur; sahneye dokunarak açı değişir", () => {
   assert.ok(html.includes("function ufukAciSec(indeks)"));
-  assert.ok(html.includes("className:'uBakislar'"));
-  assert.ok(html.includes("aria-pressed"));
+  assert.doesNotMatch(html, /uBakislar|uBakisBtn|aria-pressed/);
+  assert.ok(html.includes("ufukAciSec((uf.aci+1)%UFUK_ACI.length)"));
   assert.ok(html.includes("localStorage.setItem('ufukAci'"));
   assert.ok(html.includes("prefers-reduced-motion: reduce"));
   assert.ok(html.includes("k.reduce?90:31"));
   assert.ok(html.includes("innerWidth<600?1.75:2"));
 });
 
-// 10.49 test doğrulama noktası.
+// 10.50 test doğrulama noktası.
