@@ -46,7 +46,7 @@ button:active{transform:scale(.94)}
 .cipler button{flex:none;border-radius:99px;padding:9px 16px;background:none;color:var(--soluk)}
 .cipler button.secili{border-color:var(--vurgu);color:var(--yazi);background:color-mix(in srgb,var(--vurgu) 12%,transparent)}
 
-#yay{transition:stroke-dashoffset .25s linear;filter:drop-shadow(0 0 7px var(--vurgu))}
+#yay{transition:none;filter:drop-shadow(0 0 7px var(--vurgu))}
 
 #altyazi{letter-spacing:.3em;text-transform:uppercase;font-size:10px}
 
@@ -721,7 +721,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.42";
+const SURUM="10.43";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1625,7 +1625,9 @@ function saliseDongusu(){
   if(!yuklendi||sayfa!=="sayac")return;
   const e=$("sure");if(!e)return;
   const d=durum();if(!d.bas&&!acilisT0)return;
-  ($('ufuk')?ufukYazi:kadranIbre)(gecen(d),hedefSn(d));
+  const g=gecen(d),h=hedefSn(d);
+  ($('ufuk')?ufukYazi:kadranIbre)(g,h);
+  const yay=$('yay');if(yay){let oran=h?Math.min(1,g/h):(g%60)/60;if(h)oran=1-oran;yay.style.strokeDashoffset=100-oran*100;yay.style.opacity=oran?1:0;}
 }
 function tazele(){
   if(sayfa!=="sayac"||!$("sure"))return;
