@@ -81,5 +81,5 @@ test("Sinematik mod yalnızca görsel efektleri içerir; HUD ve ek kamera yoktur
   assert.ok(html.includes("gl.uniform1f(pSon.u.si,al('ufukSinema',true)?1:0)"));
   assert.doesNotMatch(html, /uCinemaHud|ufukSinemaHudOlustur|uHudCamera|Mercek/);
   assert.match(html, /const UFUK_ACI=\[\{ad:'Ufuk'.*\{ad:'Kutup'/);
-  assert.doesNotMatch(html, /localStorage\\.clear\\s*\\(/);
+  assert.doesNotMatch(html, /localStorage\.clear\s*\(/);
 });
