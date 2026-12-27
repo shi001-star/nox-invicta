@@ -47,6 +47,8 @@ public class Alarm extends BroadcastReceiver {
     public void onReceive(Context c, Intent i) {
         // Uygulama ekrandaysa uyarıyı sayfa kendisi verir
         if (MainActivity.onde) return;
+        // bitiş bildirimi duyulsun diye önce Rahatsız Etme bırakılır
+        Sessiz.ayarla(c, false);
         boolean sesli = i.getBooleanExtra("sesli", true);
         String kanal = sesli ? "sayac_sesli" : "sayac_sessiz";
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);

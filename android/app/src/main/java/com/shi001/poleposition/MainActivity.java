@@ -207,6 +207,30 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void widget(String gun, double saniye, double hedef) {
+            Widget.kaydet(getApplicationContext(), gun, (long) saniye, (long) hedef);
+        }
+
+        @JavascriptInterface
+        public boolean rahatsizEtmeIzni() {
+            return ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).isNotificationPolicyAccessGranted();
+        }
+
+        @JavascriptInterface
+        public void rahatsizEtmeAyari() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS));
+                } catch (Exception e) { }
+            });
+        }
+
+        @JavascriptInterface
+        public void rahatsizEtme(boolean ac) {
+            runOnUiThread(() -> Sessiz.ayarla(getApplicationContext(), ac));
+        }
+
+        @JavascriptInterface
         public void uyanik(boolean ac) {
             runOnUiThread(() -> {
                 if (ac) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
