@@ -54,18 +54,11 @@ test("kronometre çalışan ve duraklatılmış süreyi doğru hesaplar", () => 
   assert.equal(gecen({ birikmis: 2500, bas: 0 }), 2.5);
 });
 
-test("AKIŞ tasarımı kaldırılmıştır; mevcut sayaçlar ve kayıt koruması sürer", () => {
-  assert.match(html, /const SURUM="10\.47"/);
-  assert.doesNotMatch(html, /sayacAkis|akIsYazi|akSahne|akGunDolum|akSivi|akIlerleme|akisRoot|Akış/);
-  assert.match(html, /function sayacKadran\(\)/);
-  assert.match(html, /function sayacUfuk\(\)/);
-  assert.match(html, /function sayacZenit\(\)/);
-  assert.match(html, /ayar\(\)\.tasarim==='zenit'\?sayacZenit/);
-  assert.match(html, /zenitIlkKurulum/);
-  assert.match(html, /if\(\$\('zYuzde'\)\)/);
-  assert.match(html, /if\(\$\('zGoalFill'\)\)/);
-  assert.match(html, /if\(\$\('zBugun'\)\)/);
-  assert.match(html, /if\(\$\('zHedef'\)\)/);
-  assert.match(html, /if\(\$\('zKalan'\)\)/);
-  assert.doesNotMatch(html, /localStorage\.clear\s*\(/);
+test("Özel sayaç tasarımı kaldırılmıştır; Kadran, Olay Ufku ve kayıtlar korunur", () => {
+  assert.match(html, /const SURUM="10\\.48"/);
+  assert.doesNotMatch(html, /sayacZenit|zenitYazi|zenit-ui|zGoalFill|zenitIlkKurulum|Zenit/);
+  assert.match(html, /function sayacKadran\\(\\)/);
+  assert.match(html, /function sayacUfuk\\(\\)/);
+  assert.match(html, /tasarim==='zenit'\\)\\{const y=ayar\\(\\);y\\.tasarim='kadran'/);
+  assert.doesNotMatch(html, /localStorage\\.clear\\s*\\(/);
 });
