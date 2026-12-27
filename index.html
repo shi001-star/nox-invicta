@@ -721,7 +721,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.41";
+const SURUM="10.42";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1764,8 +1764,7 @@ function gecmis(){
   const k=kayitlar(),bugun=gun();
   if(!dersler().includes(elle.ders))elle.ders=dersler()[0];
   const baslik=el("div",{className:"gpBaslik"},el("div",{},
-    el("h2",{textContent:"Geçmiş"}),el("p",{textContent:"Her oturum, hedefe biraz daha yakın."})),
-    el("span",{className:"gpOturumRozet",textContent:k.length+" OTURUM"}));
+    el("h2",{textContent:"Geçmiş"})));
   ekle(baslik);
   const cipler=dersSecici(elle.ders,x=>{elle.ders=x;ciz()});
   const dk=el("input",{type:"number",min:1,max:1440,value:elle.dk,ariaLabel:"Dakika",className:"dakika"});
