@@ -553,9 +553,9 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .gpAksiyon button{padding:6px 10px;border-radius:99px;font-size:10px;background:none;color:var(--soluk)}
 .gpKayit.acik .gpAksiyon{display:flex}
 .gpAksiyon .silDugme{border-color:rgba(255,120,120,.16);color:#c98d8d}
-.gpGunBos,.gpBos{display:grid;justify-items:center;text-align:center;gap:8px;padding:25px 18px;border:1px dashed var(--cizgi);border-radius:20px;color:var(--soluk)}
-.gpGunBos span,.gpBos b{color:var(--yazi);font-size:13px}
-.gpGunBos small,.gpBos p{font-size:11px;margin:0;color:var(--soluk)}
+.gpBos{display:grid;justify-items:center;text-align:center;gap:8px;padding:25px 18px;border:1px dashed var(--cizgi);border-radius:20px;color:var(--soluk)}
+.gpBos b{color:var(--yazi);font-size:13px}
+.gpBos p{font-size:11px;margin:0;color:var(--soluk)}
 .gpBos{margin-top:12px;padding:26px 18px;background:rgba(255,255,255,.02)}
 .gpBosIkon{font-size:30px;color:var(--vurgu2);text-shadow:0 0 20px var(--vurgu)}
 .gpBos .bolum{width:100%;text-align:left}
@@ -685,7 +685,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.54";
+const SURUM="10.55";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1630,9 +1630,8 @@ const stKey=t=>{const d=new Date(t);return d.getFullYear()*1e4+(d.getMonth()+1)*
 const stOnce=n=>{const t=new Date();t.setHours(12,0,0,0);t.setDate(t.getDate()-n);return t};
 const stTarih=(t,o={day:'numeric',month:'long'})=>new Date(t).toLocaleDateString('tr-TR',o);
 const stSure=s=>s>=3600?kisa(s).replace(' 0 dk',''):kisa(s);
-// Ders renkleri seçili temanın vurgu renginden türetilir
-const ST_RENK=[[100,'#fff'],[30,'#fff'],[52,'#000'],[45,'#8b857c'],[55,'#9a4f2c'],[68,'#fff'],[36,'#000'],[32,'#a8746a'],[34,'#6d7380'],[12,'#fff']]
-  .map(([p,k])=>`color-mix(in srgb,var(--vurgu) ${p}%,${k})`);
+// Ders renkleri: mat ama birbirinden net ayrılan tonlar (sıra, ilk derslerde fark en büyük olacak şekilde)
+const ST_RENK=['#e2b45c','#3f9e7c','#f1e8d5','#c25f3c','#8a68ad','#3e8fb0','#97a044','#a63f52','#5a6cb0','#8f7260'];
 const stRenk=ad=>{let i=dersler().indexOf(ad);if(i<0)i=[...ad].reduce((n,h)=>n+h.charCodeAt(0),0);return ST_RENK[i%ST_RENK.length]};
 const stSirala=o=>Object.keys(o).sort((a,b)=>o[b]-o[a]);
 // Günün halkası: tam tur günlük hedeftir, her dilim bir ders
@@ -1797,8 +1796,7 @@ function gecmis(){
           const l=kayitlar(),j=l.findIndex(y=>y.zaman===x.zaman&&y.ders===x.ders&&y.sure===x.sure);
           if(j>=0){l.splice(j,1);koy("kayit",l)}ciz();
         })));
-  })):el("div",{className:"gpGunBos"},el("span",{textContent:"Bu gün pist sessiz."}),
-    el("small",{textContent:"İstersen aşağıdan geçmişe dönük bir oturum ekleyebilirsin."}));
+  })):"";
   ekle(sekme,kayitListe,ekleme);
 }
 // Geçmişteki bir oturumun dersini ve süresini değiştirme
