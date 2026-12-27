@@ -559,9 +559,13 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .gpBos .bolum{width:100%;text-align:left}
 .gpBos .bolumBas{justify-content:space-between}
 
-/* Olay Ufku: ders adı ortada; çalışırken çerçevesiz sade yazı */
-#ekran:has(#ufuk) .dersKapsa{margin-left:auto;margin-right:auto}
-body.odakli #ekran:has(#ufuk) .dersKapsa{border-color:transparent;background:none;box-shadow:none}
+/* Olay Ufku: ders adı sayacın üstünde tek satır (molada yerini "Mola" alır) */
+#ekran:has(#ufuk) .tSaat .dersKapsa{display:flex;align-items:center;justify-content:center;gap:10px;width:auto;margin:0;padding:0;border:0;background:none;box-shadow:none}
+#ekran:has(#ufuk) .tSaat .dersKapsa::before,#ekran:has(#ufuk) .tSaat .dersKapsa::after{content:'';flex:none;width:clamp(18px,7vw,42px);height:1px;background:linear-gradient(90deg,transparent,rgba(232,200,138,.65))}
+#ekran:has(#ufuk) .tSaat .dersKapsa::after{transform:scaleX(-1)}
+#ekran:has(#ufuk) .tSaat .dersKapsa .dersKart{min-width:0;padding:4px 0}
+#ekran:has(#ufuk) .tSaat .dersKapsa .dersKart b{font:600 12px system-ui,sans-serif!important;letter-spacing:.3em;text-transform:uppercase;color:#e8c88a}
+#ekran:has(#ufuk) .tSaat .dersKapsa .dersKart em,#ekran:has(#ufuk) .tSaat:not(.mola) .uEvre,#ekran:has(#ufuk) .tSaat.mola .dersKapsa{display:none}
 
 /* Sayaç başlayınca ders seçici küçülür */
 #ekran .dersKapsa .dersKart.kilitli{padding:6px 12px;gap:2px}
@@ -728,7 +732,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.60";
+const SURUM="10.61";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1556,8 +1560,8 @@ function sayacUfuk(){
   const hucre=(e,id)=>el('div',{},el('span',{textContent:e}),el('b',{id,textContent:'–'}));
   const alan=el('div',{id:'ufuk'},$('sade')?null:k.cv,el('span',{className:'uAd'}));
   ufukDokunma(alan,false);
-  ekle(...[modlar,el('div',{className:'cipler gizle'}),alan,
-    el('div',{className:'tSaat'},el('div',{className:'uEvre'},el('i'),el('div',{id:'tEvre'}),el('i')),el('div',{className:'uRakam'},el('span',{id:'sure'}),el('small',{id:'salise'})),el('span',{id:'altyazi',hidden:true}),el('span',{id:'ust',hidden:true}),el('span',{id:'yay',hidden:true})),
+  ekle(...[modlar,alan,
+    el('div',{className:'tSaat'},el('div',{className:'cipler gizle'}),el('div',{className:'uEvre'},el('i'),el('div',{id:'tEvre'}),el('i')),el('div',{className:'uRakam'},el('span',{id:'sure'}),el('small',{id:'salise'})),el('span',{id:'altyazi',hidden:true}),el('span',{id:'ust',hidden:true}),el('span',{id:'yay',hidden:true})),
     el('div',{className:'tKumanda'},kont,ikinci),turKarti(d),
     el('div',{className:'gizle tOzet'},hucre('Bugün','bugunK'),hucre('Hedefe kalan','kalanK')),sinavKarti()].filter(Boolean));
   if(!k.dongu)k.dongu=requestAnimationFrame(ufukDongu);
@@ -1578,6 +1582,7 @@ function ufukYazi(g,h){
   $('salise').textContent=sl?'.'+sl:'';
   const ev=d.mola?'Mola':patla?'Kuasar'+(n>1?' ×'+n:''):(!g?'Sessizlik':!run?'Zaman durdu':p<.33?'Yörüngede':p<.75?'Disk ısınıyor':'Olay ufku')+(n?' · ✦'+n:'');
   if($('tEvre').textContent!==ev)$('tEvre').textContent=ev;
+  $('tEvre').closest('.tSaat').classList.toggle('mola',!!d.mola);
 }
 // ---------- Kadran: kronograf kadranı ----------
 // Çizgiler ilerlemeyi, ibre saniyeyi gösterir. Alt göstergeler: bugün, pozisyon, tur.
