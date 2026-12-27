@@ -59,7 +59,7 @@ test("Özel sayaç tasarımı kaldırılmıştır; Kadran, Olay Ufku ve kayıtla
   assert.doesNotMatch(html, /sayacZenit|zenitYazi|zenit-ui|zGoalFill|zenitIlkKurulum|Zenit/);
   assert.ok(html.includes("function sayacKadran()"));
   assert.ok(html.includes("function sayacUfuk()"));
-  assert.ok(html.includes("if(ayar().tasarim==='zenit'){const y=ayar();y.tasarim='kadran'"));
+  assert.ok(html.includes("ayar().tasarim==='zenit'){const y=ayar();y.tasarim='kadran'"));
   assert.doesNotMatch(html, /localStorage\.clear\s*\(/);
 });
 
