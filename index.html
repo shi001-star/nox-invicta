@@ -152,14 +152,13 @@ input.dakika::-webkit-inner-spin-button{-webkit-appearance:none}
 .kAna svg{width:32px;height:32px}
 .kIkinci{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:6px auto 0}
 .kIkinci button{display:flex;align-items:center;justify-content:center;height:38px;padding:0;border-radius:99px;font-size:12.5px;font-weight:600;color:var(--vurgu2);border:1px solid rgba(255,255,255,.09);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 14px -10px #000}
-.kKomp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:20px;padding-top:22px;border-top:1px solid var(--cizgi);text-align:center}
+.kKomp{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:20px;padding-top:22px;border-top:1px solid var(--cizgi);text-align:center}
 .kKmp{display:grid;justify-items:center;align-content:start;gap:8px}
 .kMini{position:relative;width:min(27vw,92px);aspect-ratio:1;border-radius:50%;background:conic-gradient(from 210deg,#17181c,#3b3e47,#1a1b1f,#4b4f5a,#131417,#393c44,#17181c);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 12px 18px -12px #000}
 .kMini::before{content:'';position:absolute;inset:3.5px;border-radius:50%;background:radial-gradient(circle at 50% 28%,rgba(255,255,255,.05),transparent 60%),repeating-conic-gradient(rgba(255,255,255,.025) 0 1deg,transparent 1deg 3deg),#08080a;box-shadow:inset 0 5px 12px rgba(0,0,0,.7)}
 .kMini svg{position:absolute;left:3.5px;top:3.5px;width:calc(100% - 7px);height:calc(100% - 7px)}
 .kMini b{position:absolute;inset:0;display:grid;place-items:center;font-size:18px;font-weight:300;font-variant-numeric:tabular-nums}
-.kMini b.kPoz{font-weight:600;font-style:italic;font-size:19px}
-#kbH,#kpH,#ktH{transition:stroke-dashoffset .3s linear;filter:drop-shadow(0 0 3px var(--vurgu))}
+#kbH,#ktH{transition:stroke-dashoffset .3s linear;filter:drop-shadow(0 0 3px var(--vurgu))}
 .kEt{font-size:9.5px;letter-spacing:.22em;padding-left:.22em;text-transform:uppercase;color:var(--soluk)}
 .kDeg{font-size:11.5px;color:var(--yazi);font-variant-numeric:tabular-nums;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.kSahne.calisiyor .kHale{animation:none}}
@@ -491,7 +490,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .kMini{width:min(25vw,86px)}
 .kEt{font-size:9px;letter-spacing:.18em}
 .kDeg{font-size:11px;color:#c9c5bb}
-#kbH,#kpH,#ktH{filter:drop-shadow(0 0 2px color-mix(in srgb,var(--vurgu) 65%,transparent))}
+#kbH,#ktH{filter:drop-shadow(0 0 2px color-mix(in srgb,var(--vurgu) 65%,transparent))}
 .kSahne.mola .kSure{text-shadow:0 0 20px color-mix(in srgb,var(--yesil) 24%,transparent)}
 /* Olay Ufku modunda aynı kontrol hiyerarşisi ve daha okunaklı günlük özet. */
 #ekran:has(#ufuk) .dersKapsa{margin-top:8px}
@@ -751,7 +750,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.66";
+const SURUM="10.67";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1704,7 +1703,6 @@ function sayacKadran(){
   };
   const komp=el('div',{className:'kKomp gizle'},
     mini('kbH',el('b',{id:'kbY',textContent:'%0'}),'Bugün',el('div',{className:'kDeg',id:'bugunK',textContent:'–'})),
-    mini('kpH',el('b',{id:'pozK',className:'kPoz',textContent:'P10'}),'Pozisyon',el('div',{className:'kDeg'},el('span',{className:'soluk',textContent:'kalan '}),el('span',{id:'kalanK',textContent:'–'}))),
     mini('ktH',el('b',{id:'kTur',textContent:d.turlar.length+1}),'Tur',el('div',{className:'kDeg',textContent:'son '+son})));
   ekle(...[modlar,cipler,sahne,kont,ikinci,komp,turKarti(d),sinavKarti()].filter(Boolean));
 }
@@ -1729,7 +1727,6 @@ function kadranTazele(d,g,h,bugun,hedef){
   $('kd').classList.toggle('calisiyor',!!d.bas);$('kd').classList.toggle('mola',!!d.mola);
   const halka=(id,f)=>{const e=$(id);if(!e)return;const o=Math.max(0,Math.min(1,f||0));e.style.strokeDashoffset=100-o*100;e.style.opacity=o>0?1:0};
   halka('kbH',bugun/hedef);$('kbY').textContent='%'+Math.floor(bugun/hedef*100);
-  halka('kpH',bugun>=hedef?1:(bugun/hedef*9)%1);
   const ts=d.turlar,onceki=ts.length>1?ts[ts.length-1]-ts[ts.length-2]:ts.length?ts[0]:0;
   halka('ktH',onceki?(g-(ts[ts.length-1]||0))/onceki:0);
 }
@@ -1825,7 +1822,6 @@ function tazele(){
   const dersBugun=document.querySelector('.dersKart em');
   if(dersBugun){const sn=bugunSure(d.ders)+(d.mola?0:g);dersBugun.textContent=sn>=1?'bugün '+kisa(Math.floor(sn)):'';dersBugun.hidden=sn<1}
 
-  if($('pozK'))$('pozK').textContent='P'+Math.max(1,10-Math.floor(bugun/hedef*9));
   if($('bugunK'))$('bugunK').textContent=kisa(bugun);
   if($('kalanK'))$('kalanK').textContent=bugun>=hedef?'Tamam ✓':kisa(hedef-bugun);
   if($('kd'))kadranTazele(d,g,h,bugun,hedef);
