@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Pole Position</title>
+<title>Nox Invicta</title>
 <meta name="theme-color" content="#08080a">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -750,7 +750,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.68";
+const SURUM="10.69";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1105,7 +1105,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sessizSon=
 let baslikGunu="";
 function ustBaslik(){
   const t=new Date();baslikGunu=gun()+t.getDate();
-  return el("header",{className:"ustBas gizle"},el("b",{textContent:"Pole Position"}),
+  return el("header",{className:"ustBas gizle"},el("b",{textContent:"Nox Invicta"}),
     el("div",{className:"takvim"},el("strong",{textContent:t.getDate()}),
       el("span",{},el("b",{textContent:t.toLocaleDateString("tr-TR",{weekday:"long"})}),
         el("i",{textContent:t.toLocaleDateString("tr-TR",{month:"long"}),style:"font-style:normal"}))));
@@ -1815,7 +1815,7 @@ function tazele(){
   $("sure").textContent=sureYazi(g,h);
   $("ust").textContent=d.ders;
   $("altyazi").textContent=d.mod==="pomo"?(d.mola?"mola":`${d.pomo+1}. pomodoro`):d.bas?"çalışıyor":g?"duraklatıldı":"hazır";
-  document.title=d.bas?$("sure").textContent:"Pole Position";
+  document.title=d.bas?$("sure").textContent:"Nox Invicta";
   let oran=h?Math.min(1,g/h):(g%60)/60;if(h)oran=1-oran;
   const yay=$("yay");if(yay){yay.style.stroke=d.mola?"var(--yesil)":"var(--vurgu)";yay.style.strokeDashoffset=100-oran*100;yay.style.opacity=oran?1:0;}
   const bugun=gunSure(gun())+(d.mola?0:g),hedef=ayar().hedef*60;
@@ -2083,7 +2083,7 @@ function ayarlar(){
       const y=ayar();y.ses=!y.ses;koy("ayar",y);sesDugme.textContent=y.ses?"Açık":"Kapalı"}});
   const sessizDugme=el("button",{className:"silDugme",textContent:a.rahatsizEtme?"Açık":"Kapalı",onclick:()=>{
       const y=ayar();y.rahatsizEtme=!y.rahatsizEtme;koy("ayar",y);sessizDugme.textContent=y.rahatsizEtme?"Açık":"Kapalı";
-      if(y.rahatsizEtme&&!window.PolePos.rahatsizEtmeIzni()){bildir("Açılan ekranda Pole Position'a izin ver.");window.PolePos.rahatsizEtmeAyari()}
+      if(y.rahatsizEtme&&!window.PolePos.rahatsizEtmeIzni()){bildir("Açılan ekranda Nox Invicta'ya izin ver.");window.PolePos.rahatsizEtmeAyari()}
       sessizSon=null;telefonEsitle()}});
   const sessizSatir=window.PolePos?.rahatsizEtme?satir("Rahatsız Etme",sessizDugme,"Sayaç çalışırken bildirimler susar"):"";
   const uyariSaat=el("input",{type:"number",min:12,max:23,value:a.uyari,ariaLabel:"Hedef uyarısı saati",className:"sayi"});
@@ -2141,7 +2141,7 @@ function ayarlar(){
     bolum("Dersler",dersler().length+" ders",...dersSatirlari,dersEkle),
     bolum("Sınavlar",s.length+" sınav",...sinavSatirlari,ad,el("label",{className:"soluk",htmlFor:"sinavTarih",textContent:"Sınav tarihi"}),tarih,el("label",{className:"soluk",htmlFor:"sinavSaat",textContent:"Sınav saati"}),saati,sinavEkle),
     bolum("Yedek",kol?"Hesapta kayıtlı":"Bu cihazda",yedekBilgi,indir,geriYukle,dosya,otoBilgi),
-    el("p",{className:"soluk orta",style:"margin:22px 0 4px",textContent:"Pole Position · Sürüm "+SURUM}));
+    el("p",{className:"soluk orta",style:"margin:22px 0 4px",textContent:"Nox Invicta · Sürüm "+SURUM}));
 }
 [["sayac","Sayaç"],["istatistik","İstatistik"],["gecmis","Geçmiş"],["ayarlar","Ayarlar"]].forEach(([s,t])=>{
   const b=el("button",{onclick:()=>git(s),ariaLabel:t},ikon(s),t);b.dataset.s=s;$("alt").append(b)});

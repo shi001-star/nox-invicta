@@ -66,7 +66,7 @@ public class Alarm extends BroadcastReceiver {
         nm.notify(KIMLIK, new Notification.Builder(c, kanal)
                 .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
                 .setContentTitle(i.getStringExtra("baslik"))
-                .setContentText("Pole Position")
+                .setContentText("Nox Invicta")
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setContentIntent(ac(c))
                 .setAutoCancel(true)
