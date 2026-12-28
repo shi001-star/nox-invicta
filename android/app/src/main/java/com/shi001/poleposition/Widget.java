@@ -28,7 +28,9 @@ public class Widget extends AppWidgetProvider {
 
     static RemoteViews gorunum(Context c) {
         SharedPreferences p = c.getSharedPreferences("pp", Context.MODE_PRIVATE);
-        String bugun = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+        // Sayfayla aynı kural: çalışma günü 04:00'te biter
+        String bugun = new SimpleDateFormat("yyyy-MM-dd", Locale.US)
+                .format(new Date(System.currentTimeMillis() - 4 * 3600 * 1000L));
         // Yeni günde uygulama henüz açılmadıysa sıfır gösterilir
         long sn = bugun.equals(p.getString("gun", "")) ? p.getLong("saniye", 0) : 0;
         long hedef = Math.max(60, p.getLong("hedef", 7 * 3600));

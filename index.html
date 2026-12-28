@@ -87,6 +87,9 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 .satir{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--cizgi);overflow-wrap:anywhere}
 .satir>div{min-width:0}
 .sayi{width:84px;flex:none;text-align:center;margin:0;padding:9px}
+.sayi.kisaSayi{width:56px}
+.hedefGiris{align-items:center;gap:6px}
+.hedefGiris span{color:var(--soluk);font-size:13px}
 .silDugme{flex:none;padding:8px 14px;border-radius:99px;font-size:13px;background:none;color:var(--soluk)}
 .genis{width:100%;margin-top:8px}
 .bolumIc>input{margin-top:10px}
@@ -451,6 +454,9 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .sade .sAlt{font-size:13px;color:var(--soluk);letter-spacing:.06em;min-height:18px}
 .sade .sKont{display:flex;flex-direction:column;align-items:center;gap:18px;transition:opacity .8s}
 .sade.sakin .sKont{opacity:0;pointer-events:none}
+.sade>*{transition:opacity .4s}
+.sade.los>*{opacity:.3;transition:opacity 3s}
+.sade.los>.sKont{opacity:0}
 .sade .sTus{width:64px;height:64px;min-height:64px;border-radius:50%;padding:0;background:none;border:1px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center}
 .sade .sTus svg{width:22px;height:22px}
 .sade .sCik{background:none;border:0;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--soluk);padding:8px 20px}
@@ -736,12 +742,16 @@ async function baglan(){
 }
 const yerelIndirici={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
 addEventListener("online",gonder);
-const gun=(t=Date.now())=>new Date(t).toLocaleDateString("sv");
+// Çalışma günü 04:00'te biter: gece yarısından sonraki çalışma önceki güne yazılır
+const GUN_BASI=4;
+const kaydir=(t=Date.now())=>{const d=new Date(t);d.setHours(d.getHours()-GUN_BASI);return d};
+const bugunOgle=()=>{const d=kaydir();d.setHours(12,0,0,0);return d};
+const gun=(t=Date.now())=>kaydir(t).toLocaleDateString("sv");
 const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.65";
+const SURUM="10.66";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -818,7 +828,7 @@ function bitir(){
 // (yalnızca bir kez: unutulan sayaç günlerce saymasın). Duraklatılmış, Pomodoro ve geri sayım oturumları biter.
 function gunSonuKontrol(){
   const d=durum();if(!d.ilk)return false;
-  const g=new Date(d.ilk);g.setHours(24,0,0,0);const son=g.getTime();
+  const g=kaydir(d.ilk);g.setHours(24+GUN_BASI,0,0,0);const son=g.getTime();
   if(Date.now()<son)return false;
   let sn=d.birikmis/1000;if(d.bas&&d.bas<son)sn+=(son-d.bas)/1000;
   const ders=d.ders,mola=d.mola,h=hedefSn(d);
@@ -853,9 +863,35 @@ function unutSor(){
 // APK: Pomodoro ve geri sayımın biteceği an telefona bildirilir, arkadayken bildirimi Android gösterir
 // "" = henüz eşitlenmedi: açılışta sayaç duruyorsa eski bildirim de kapatılır
 let calismaBildirimImza="";
+// Bildirimdeki düğmeler basıldıkları anı kuyruğa yazar; sayfa o ana göre uygular
+function bildirimKomutlari(){
+  const kuyruk=window.PolePos?.komutlar?.();if(!kuyruk)return false;
+  for(const parca of kuyruk.split(";")){
+    const [ad,zaman]=parca.split(":"),an=Number(zaman);if(!(an>0))continue;
+    const d=durum(),h=hedefSn(d);
+    const duraklat=()=>{if(!d.bas)return;const ms=d.birikmis+Math.max(0,an-d.bas);
+      if(h&&ms>=h*1000)return; // süre dolmuş: bitişi her zamanki gibi kontrol() yazar
+      d.birikmis=ms;d.bas=0;koy("durum",d);uyanik(false)};
+    if(ad==="duraklat")duraklat();
+    else if(ad==="devam"&&!d.bas&&d.birikmis){d.bas=an;d.ilk||=an;d.onay=an;koy("durum",d);uyanik(true)}
+    else if(ad==="bitir"&&(d.bas||d.birikmis)){duraklat();if(!durum().bas)bitir()}
+  }
+  // telefon tarafı bildirimi, alarmı ve Rahatsız Etme'yi değiştirdi: yeniden eşitlenir
+  sessizSon=null;alarmAn=null;calismaBildirimImza="";ciz();return true;
+}
+window.komutGeldi=()=>{if(yuklendi)bildirimKomutlari()};
 function calismaBildirimiEsitle(){
-  if(!window.PolePos?.calismaBildirimi)return;
+  const P=window.PolePos;if(!P?.calismaBildirimi)return;
   const d=durum();
+  if(P.bildirimDurumu){
+    const acik=!!(d.bas||d.birikmis),ses=!!ayar().ses;
+    const imza=acik?[d.bas,d.birikmis,d.ders,d.mola?1:0,hedefSn(d),ses].join("|"):null;
+    if(imza===calismaBildirimImza)return;
+    calismaBildirimImza=imza;
+    const h=hedefSn(d),kalan=acik&&h?Math.max(0,h-gecen(d))*1000:0;
+    P.bildirimDurumu(acik,!d.bas,d.ders,!!d.mola,kalan,d.mola?"Mola bitti":d.mod==="pomo"?"Pomodoro bitti":"Geri sayım bitti",ses);
+    return;
+  }
   if(d.bas){
     const imza=[d.bas,d.ders,d.mola?1:0].join("|");
     if(imza===calismaBildirimImza)return;
@@ -878,6 +914,7 @@ function alarmEsitle(){
   window.PolePos.alarm(an,d.mola?"Mola bitti":d.mod==="pomo"?"Pomodoro bitti":"Geri sayım bitti",!!ayar().ses);
 }
 function kontrol(){
+  bildirimKomutlari(); // bildirimden basılanlar süre hesabından önce uygulanır
   if(unutuldu(durum())){unutSor();return}
   $('unut')?.remove();
   if(gunSonuKontrol())return;
@@ -892,7 +929,7 @@ function kontrol(){
 let sayfa="sayac";
 // Seçilen haftanın pazartesiden pazara günleri
 function haftaGunleri(geri){
-  const t=new Date();t.setHours(12,0,0,0);t.setDate(t.getDate()-(t.getDay()+6)%7-7*geri);
+  const t=bugunOgle();t.setDate(t.getDate()-(t.getDay()+6)%7-7*geri);
   return Array.from({length:7},(_,i)=>{const g=new Date(t);g.setDate(g.getDate()+i);return g});
 }
 function git(s){const degisti=s!==sayfa;stGeri=0;stGun=0;stIsi=0;stGir=true;gecmisGun="";stTakvim.ay=0;stTakvim.gun="";gpTakvim.ay=0;sayfa=s;document.body.classList.remove("odak");scrollTo(0,0);ciz();
@@ -975,6 +1012,7 @@ function ciz(){
   scrollTo(0,kaydirma);
   sabitle();
   popUygula();
+  if(yuklendi&&bildirimKomutlari())return;
   if(yuklendi)alarmEsitle();
   if(yuklendi)calismaBildirimiEsitle();
   telefonEsitle();
@@ -985,7 +1023,7 @@ const ekle=(...c)=>$("ekran").append(...c);
 function takvim(t,sec){
   const kok=el('div',{className:'tkv'});
   const kur=()=>{
-    const bugun=gun(),ilk=new Date();ilk.setDate(1);ilk.setHours(12,0,0,0);ilk.setMonth(ilk.getMonth()-t.ay);
+    const bugun=gun(),ilk=bugunOgle();ilk.setDate(1);ilk.setMonth(ilk.getMonth()-t.ay);
     const adet=new Date(ilk.getFullYear(),ilk.getMonth()+1,0).getDate(),hedef=Math.max(60,ayar().hedef*60);
     const enEski=kayitlar().reduce((n,x)=>Math.min(n,x.zaman),Date.now());
     const ok=(y,et,kapali,adim)=>el('button',{type:'button',className:'stOk',textContent:y,ariaLabel:et,disabled:kapali,onclick:()=>{t.ay+=adim;kur()}});
@@ -1067,7 +1105,7 @@ function telefonEsitle(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sessizSon=null;telefonEsitle()});
 let baslikGunu="";
 function ustBaslik(){
-  const t=new Date();baslikGunu=gun();
+  const t=new Date();baslikGunu=gun()+t.getDate();
   return el("header",{className:"ustBas gizle"},el("b",{textContent:"Pole Position"}),
     el("div",{className:"takvim"},el("strong",{textContent:t.getDate()}),
       el("span",{},el("b",{textContent:t.toLocaleDateString("tr-TR",{weekday:"long"})}),
@@ -1179,7 +1217,8 @@ function hedefUyarisi(){
   // Bitire basılmamış (duraklatılmış) oturum da bugünün süresine sayılır
   const sureGun=g=>gunSure(g)+(g===bugun&&!d0.mola?gecen(d0):0);
   let g='';
-  if(new Date().getHours()>=a.uyari){if(gorulen!==bugun&&sureGun(bugun)<hedef)g=bugun}
+  const saatSimdi=new Date().getHours();
+  if(saatSimdi>=a.uyari||saatSimdi<GUN_BASI){if(gorulen!==bugun&&sureGun(bugun)<hedef)g=bugun}
   else if(gorulen<dun&&[...gunOzeti().keys()].some(g=>g<=dun)&&sureGun(dun)<hedef)g=dun;
   if(!g)return;
   koy('uyari',g);navigator.vibrate?.([200,120,200]);
@@ -1518,7 +1557,8 @@ function ufukDongu(z){
   const v=k.v,run=v&&v.run,fark=z-k.son;
   // Dururken, dokunma ve geçiş animasyonları bittikten 3 saniye sonra saniyede yaklaşık 12 kareye iner
   const sakin=!run&&performance.now()-Math.max(k.dal,k.elle)>3000;
-  if(!v||fark<(run?(k.reduce?90:31):sakin?(k.reduce?260:80):(k.reduce?140:39))||document.hidden||$('masa'))return;k.son=z;
+  const los=$('sade')?.classList.contains('los')?100:0;
+  if(!v||fark<Math.max(los,run?(k.reduce?90:31):sakin?(k.reduce?260:80):(k.reduce?140:39))||document.hidden||$('masa'))return;k.son=z;
   const sade=k.cv.parentNode.id==='sade',kutu=sade?null:k.cv.parentNode;
   if(!sade&&!kutu.offsetParent)return;
   const dt=Math.min(fark,100)/1000,simdi=performance.now(),yum=h=>1-Math.exp(-dt*h);
@@ -1695,7 +1735,8 @@ function kadranTazele(d,g,h,bugun,hedef){
 }
 
 // Sade mod: tam ekranda yalnızca ders, süre ve tek düğme
-let sadeZaman;
+let sadeZaman,losZaman;
+const LOS_MS=60000; // Odak'ta bu kadar dokunulmazsa ekran loşlaşır
 // Masa saati: sayaç dururken büyük saat, Başlat'a basınca kronometreye döner
 let masaZaman=null;
 function masaSaati(){
@@ -1727,7 +1768,8 @@ function masaSaati(){
 }
 function sadeMod(){
   if($('sade'))return;
-  const uyandir=()=>{const k=$('sade');if(!k)return;k._ilk=k.classList.contains('sakin');k.classList.remove('sakin');clearTimeout(sadeZaman);sadeZaman=setTimeout(()=>k.classList.add('sakin'),4000)};
+  const uyandir=()=>{const k=$('sade');if(!k)return;k._ilk=k.classList.contains('sakin');k.classList.remove('sakin','los');clearTimeout(sadeZaman);clearTimeout(losZaman);
+    sadeZaman=setTimeout(()=>k.classList.add('sakin'),4000);losZaman=setTimeout(()=>k.classList.add('los'),LOS_MS)};
   const kutu=el('div',{id:'sade',className:'sade',onpointerdown:uyandir},
     el('div',{className:'sSimdi',id:'sSimdi'}),
     el('div',{className:'sDers',id:'sDers'}),
@@ -1795,8 +1837,8 @@ function sureYaz(sn,sinif){
   return el("div",{className:sinif},...p.flatMap(([n,b])=>[el("span",{textContent:n}),el("small",{textContent:b})]));
 }
 let stGeri=0,stGun=0,stIsi=0,stGir=true,stAcik=false;
-const stKey=t=>{const d=new Date(t);return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()};
-const stOnce=n=>{const t=new Date();t.setHours(12,0,0,0);t.setDate(t.getDate()-n);return t};
+const stKey=t=>{const d=kaydir(t);return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()};
+const stOnce=n=>{const t=bugunOgle();t.setDate(t.getDate()-n);return t};
 const stTarih=(t,o={day:'numeric',month:'long'})=>new Date(t).toLocaleDateString('tr-TR',o);
 const stSure=s=>s>=3600?kisa(s).replace(' 0 dk',''):kisa(s);
 // Ders renkleri: mat ama birbirinden net ayrılan tonlar (sıra, ilk derslerde fark en büyük olacak şekilde)
@@ -1894,7 +1936,7 @@ function istatistik(){
 
   const iv=['Sabah','Öğle','Akşam','Gece'],en=saat.indexOf(Math.max(...saat));
   let rekor=null;G.forEach(g=>{if(!rekor||g.t>rekor.t)rekor=g});
-  const ihmal=dersler().map(a=>[a,sonDers[a]?Math.round((stOnce(0)-new Date(sonDers[a]).setHours(12,0,0,0))/864e5):1e9]).sort((a,b)=>b[1]-a[1])[0];
+  const ihmal=dersler().map(a=>[a,sonDers[a]?Math.round((stOnce(0)-kaydir(sonDers[a]).setHours(12,0,0,0))/864e5):1e9]).sort((a,b)=>b[1]-a[1])[0];
   const satirS=(ad,d,alt)=>el('div',{className:'stSatir'},el('span',{textContent:ad}),el('div',{},el('b',{textContent:d}),el('small',{textContent:alt})));
   fazla.append(kutu('',
     satirS('En verimli saat',tumu?iv[en]:'–',tumu?'sürenin %'+Math.round(saat[en]/tumu*100)+' kadarı':''),
@@ -1907,7 +1949,7 @@ function istatistik(){
 }
 let elle={ders:"",dk:30},gecmisGun="";
 // Verilen günde, şu anki saate denk gelen zaman
-function gunZamani(g){const n=new Date(),t=new Date(g+"T12:00");t.setHours(n.getHours(),n.getMinutes(),n.getSeconds(),n.getMilliseconds());return t.getTime()}
+function gunZamani(g){const n=new Date(),t=new Date(g+"T12:00");t.setHours(n.getHours()+(n.getHours()<GUN_BASI?24:0),n.getMinutes(),n.getSeconds(),n.getMilliseconds());return t.getTime()}
 function gecmis(){
   const k=kayitlar(),bugun=gun();
   if(!dersler().includes(elle.ders))elle.ders=dersler()[0];
@@ -1940,10 +1982,10 @@ function gecmis(){
   const secili=gecmisGun||bugun,sayilar=new Map();
   k.forEach(x=>{const g=gun(x.zaman);sayilar.set(g,(sayilar.get(g)||0)+x.sure)});
   const ilk=[...sayilar.keys()].sort()[0]||bugun;
-  let liste=[];for(let i=0;i<31;i++){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-i);const g=gun(d);liste.push(g);if(g<=ilk)break}
+  let liste=[];for(let i=0;i<31;i++){const d=bugunOgle();d.setDate(d.getDate()-i);const g=gun(d);liste.push(g);if(g<=ilk)break}
   liste.push(...[...sayilar.keys()].filter(g=>g<liste[liste.length-1]).sort().reverse());
   if(!liste.includes(secili))liste.push(secili);
-  const dun=new Date();dun.setHours(12,0,0,0);dun.setDate(dun.getDate()-1);
+  const dun=bugunOgle();dun.setDate(dun.getDate()-1);
   const dunKey=gun(dun);
   const etiketGun=(g,uzun)=>g===bugun?"Bugün":g===dunKey?"Dün":new Date(g+"T12:00").toLocaleDateString("tr-TR",uzun?
     {day:"numeric",month:"long",weekday:"long",year:g.slice(0,4)===bugun.slice(0,4)?undefined:"numeric"}:
@@ -2003,6 +2045,15 @@ window.geriTusu=()=>{
   if(sayfa!=='sayac'){git('sayac');return true}
   return false;
 };
+const yedekMetni=()=>{const v={alinma:Date.now()};Object.entries(bellek).forEach(([k,d])=>v["dk_"+k]=d);return JSON.stringify(v)};
+// APK: haftada bir İndirilenler klasörüne kendiliğinden yedek (uygulama silinse de dosya kalır)
+let otoDenendi=false;
+function otomatikYedek(){
+  const P=window.PolePos;
+  if(otoDenendi||!P?.otomatikYedek||!kayitlar().length||Date.now()-al("otoYedek",0)<7*864e5)return;
+  otoDenendi=true;
+  try{if(P.otomatikYedek("PolePosition-otomatik-"+gun()+".json",yedekMetni()))koy("otoYedek",Date.now())}catch{}
+}
 // Yedek dosyasındaki değerler uygulamanın beklediği biçimde mi (bozuk dosya hiçbir şeyi değiştirmeden reddedilir)
 function yedekSaglam(veri){
   const nesne=x=>!!x&&typeof x==="object"&&!Array.isArray(x),yazi=x=>typeof x==="string",sayi=x=>Number.isFinite(x);
@@ -2021,7 +2072,13 @@ function ayarlar(){
     el("button",{className:ad===secili?"secili":"",onclick:()=>{koy("tema",ad);ciz()}},
       el("i",{style:`background:linear-gradient(135deg,${ust} 0 46%,${v} 54%,${v2})`}),ad)));
 
-  const sureler=[["hedef","Günlük hedef"],["calisma","Pomodoro çalışma"],["mola","Kısa mola"],
+  const hedefSa=el("input",{type:"number",min:0,max:24,value:Math.floor(a.hedef/60),ariaLabel:"Günlük hedef saat",className:"sayi kisaSayi"});
+  const hedefDk=el("input",{type:"number",min:0,max:59,value:a.hedef%60,ariaLabel:"Günlük hedef dakika",className:"sayi kisaSayi"});
+  hedefSa.onchange=hedefDk.onchange=()=>{const v=Math.round(Number(hedefSa.value))*60+Math.round(Number(hedefDk.value)),y=ayar();
+    if(v>=1&&v<=1440){y.hedef=v;koy("ayar",y)}else{hedefSa.value=Math.floor(y.hedef/60);hedefDk.value=y.hedef%60}};
+  const hedefSatiri=satir("Günlük hedef",el("div",{className:"sSag hedefGiris"},hedefSa,el("span",{textContent:"sa"}),hedefDk,el("span",{textContent:"dk"})));
+
+  const sureler=[["calisma","Pomodoro çalışma"],["mola","Kısa mola"],
     ["uzun","Uzun mola","4 pomodoroda bir"]].map(([k,t,alt])=>{
       const g=el("input",{type:"number",min:1,value:a[k],ariaLabel:t,className:"sayi"});
       g.onchange=()=>{const v=Math.round(Number(g.value));if(v>=1&&v<=1440){const y=ayar();y[k]=v;koy("ayar",y)}else g.value=ayar()[k]};
@@ -2071,19 +2128,23 @@ function ayarlar(){
       let durdu=false;
       veri.forEach(([a,d])=>{if(a==="durum"&&d?.bas){durdu=true;d={...d,birikmis:(d.birikmis||0)+(v.alinma?Math.max(0,v.alinma-d.bas):0),bas:0}}koy(a,d)});
       if(durdu)uyanik(false);ciz();bildir(durdu?"Yedek yüklendi. Sayaç duraklatıldı.":"Yedek yüklendi.")}catch{bildir("Geçerli bir yedek dosyası değil.")}};
-  const indir=indirici?el("button",{textContent:"Yedek al",className:"genis",onclick:async()=>{
-    const v={alinma:Date.now()};Object.entries(bellek).forEach(([k,d])=>v["dk_"+k]=d);
+  const indir=indirici?el("button",{textContent:"Yedek al",className:"ana genis",onclick:async()=>{
     const ad="ders_yedek_"+gun()+".json";
-    try{const secilen=await yedekKaydet(ad,JSON.stringify(v));bildir(secilen?"Yedek kaydedildi: "+secilen:"Yedek kaydedildi")}
+    try{const secilen=await yedekKaydet(ad,yedekMetni());koy("sonYedek",Date.now());ciz();bildir(secilen?"Yedek kaydedildi: "+secilen:"Yedek kaydedildi")}
     catch(e){if(e.name!=="AbortError"&&e.code!=="declined")bildir("Yedek kaydedilemedi.")}}}):null;
+  dosya.hidden=true;
+  const geriYukle=el("button",{type:"button",textContent:"Yedekten geri yükle",className:"genis",onclick:()=>dosya.click()});
+  const sonYedek=Math.max(al("sonYedek",0),al("otoYedek",0));
+  const yedekBilgi=el("p",{className:"soluk orta",textContent:sonYedek?"Son yedek: "+new Date(sonYedek).toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"}):"Henüz yedek alınmadı."});
+  const otoBilgi=window.PolePos?.otomatikYedek?el("p",{className:"soluk orta",textContent:"Haftada bir otomatik yedek: İndirilenler/PolePosition"}):"";
 
   ekle(el("div",{className:"marka"},el("b",{textContent:"Ayarlar"})),
     bolum('Sayaç tasarımı',a.tasarim==='ufuk'?'Olay Ufku':'Kadran',el('div',{className:'secici'},...[['kadran','Kadran'],['ufuk','Olay Ufku']].map(([k,t])=>dugme(t,()=>{const y=ayar();y.tasarim=k;koy('ayar',y);ciz()},(a.tasarim||'kadran')===k?'secili':''))),...(a.tasarim==='ufuk'?[el('div',{className:'secici'},...[[true,'Sinema efekti'],[false,'Eski görünüm']].map(([k,t])=>dugme(t,()=>{koy('ufukSinema',k);ciz()},al('ufukSinema',true)===k?'secili':'')))]:[])),
     bolum("Renk teması",secili,temalar),
-    bolum("Süreler ve ses","Hedef "+kisa(a.hedef*60),el("p",{className:"soluk",textContent:"Süreler dakika cinsinden."}),...sureler,satir("Uyarı sesi",sesDugme),sessizSatir,satir("Hedef uyarısı saati",uyariSaat,"12 ile 23 arası")),
+    bolum("Süreler ve ses","Hedef "+kisa(a.hedef*60),el("p",{className:"soluk",textContent:"Pomodoro ve mola süreleri dakika cinsinden."}),hedefSatiri,...sureler,satir("Uyarı sesi",sesDugme),sessizSatir,satir("Hedef uyarısı saati",uyariSaat,"12 ile 23 arası")),
     bolum("Dersler",dersler().length+" ders",...dersSatirlari,dersEkle),
     bolum("Sınavlar",s.length+" sınav",...sinavSatirlari,ad,el("label",{className:"soluk",htmlFor:"sinavTarih",textContent:"Sınav tarihi"}),tarih,el("label",{className:"soluk",htmlFor:"sinavSaat",textContent:"Sınav saati"}),saati,sinavEkle),
-    bolum("Yedek",kol?"Hesapta kayıtlı":"Bu cihazda",indir,el("p",{className:"soluk",textContent:"Yedekten geri yükle:"}),dosya),
+    bolum("Yedek",kol?"Hesapta kayıtlı":"Bu cihazda",yedekBilgi,indir,geriYukle,dosya,otoBilgi),
     el("p",{className:"soluk orta",style:"margin:22px 0 4px",textContent:"Pole Position · Sürüm "+SURUM}));
 }
 [["sayac","Sayaç"],["istatistik","İstatistik"],["gecmis","Geçmiş"],["ayarlar","Ayarlar"]].forEach(([s,t])=>{
@@ -2111,7 +2172,7 @@ function istatistikTazele(){
   sonSaniye=sn;ciz();
 }
 requestAnimationFrame(saliseDongusu);
-setInterval(()=>{if(yuklendi){kontrol();alarmEsitle();tazele();sadeTazele();bayrakBak();istatistikTazele();hedefUyarisi();telefonEsitle();if(sayfa==="sayac"&&gun()!==baslikGunu)ciz()}},1000);
+setInterval(()=>{if(yuklendi){kontrol();alarmEsitle();tazele();sadeTazele();bayrakBak();istatistikTazele();hedefUyarisi();telefonEsitle();otomatikYedek();if(sayfa==="sayac"&&gun()+new Date().getDate()!==baslikGunu)ciz()}},1000);
 </script>
 
 

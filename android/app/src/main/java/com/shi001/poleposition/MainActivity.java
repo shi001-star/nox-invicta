@@ -25,6 +25,8 @@ import java.io.OutputStream;
 public class MainActivity extends Activity {
     static final String ADRES = "https://shi001-star.github.io/pole-position/";
     static boolean onde;
+    // Bildirim düğmeleri açık sayfaya haber versin diye; sayfa kapanınca boşalır
+    private static MainActivity acik;
     WebView web;
     ValueCallback<Uri[]> dosyaCb;
     String bekleyenYedek;
@@ -33,6 +35,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         web = new WebView(this);
+        acik = this;
         web.setBackgroundColor(Color.parseColor("#08080a"));
         setContentView(web);
         WebSettings s = web.getSettings();
@@ -66,6 +69,16 @@ public class MainActivity extends Activity {
         });
         if (b == null) web.loadUrl(ADRES); else web.restoreState(b);
         tamEkran();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (acik == this) acik = null;
+        super.onDestroy();
+    }
+
+    static void komutHaberi() {
+        if (acik != null) acik.jsCalistir("window.komutGeldi&&window.komutGeldi()");
     }
 
     @Override
@@ -113,6 +126,14 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("!!(window.geriTusu&&window.geriTusu())", s -> {
             if (!"true".equals(s)) moveTaskToBack(true);
         });
+    }
+
+    private void baslat(Intent i) {
+        try {
+            startForegroundService(i);
+        } catch (Exception e) {
+            // Android 12+ arka planda yeni servis başlatmaya izin vermeyebilir
+        }
     }
 
     void jsCalistir(String kod) {
@@ -171,9 +192,7 @@ public class MainActivity extends Activity {
         public void calismaBildirimi(boolean aktif, String ders, boolean mola, double gecenMs) {
             runOnUiThread(() -> {
                 if (!aktif) {
-                    Intent stop = new Intent(MainActivity.this, StudyNotificationService.class);
-                    stop.setAction("stop");
-                    startService(stop);
+                    StudyNotificationService.kapat(getApplicationContext());
                     return;
                 }
                 if (Build.VERSION.SDK_INT >= 33
@@ -184,9 +203,43 @@ public class MainActivity extends Activity {
                 i.putExtra("ders", ders);
                 i.putExtra("mola", mola);
                 i.putExtra("gecen_ms", Math.max(0L, (long) gecenMs));
-                if (Build.VERSION.SDK_INT >= 26) startForegroundService(i);
-                else startService(i);
+                baslat(i);
             });
+        }
+
+        // Duraklatılmış oturum da bildirimde kalır (Devam / Bitir)
+        @JavascriptInterface
+        public void bildirimDurumu(boolean aktif, boolean duraklatildi, String ders, boolean mola,
+                                   double kalanMs, String bitisBaslik, boolean sesli) {
+            runOnUiThread(() -> {
+                if (!aktif) {
+                    StudyNotificationService.kapat(getApplicationContext());
+                    return;
+                }
+                if (Build.VERSION.SDK_INT >= 33
+                        && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 4);
+                }
+                Intent i = new Intent(MainActivity.this, StudyNotificationService.class);
+                i.putExtra("ders", ders);
+                i.putExtra("mola", mola);
+                i.putExtra("duraklatildi", duraklatildi);
+                i.putExtra("kalan_ms", Math.max(0L, (long) kalanMs));
+                i.putExtra("bitis_baslik", bitisBaslik);
+                i.putExtra("sesli", sesli);
+                baslat(i);
+            });
+        }
+
+        @JavascriptInterface
+        public String komutlar() {
+            return Komut.al(getApplicationContext());
+        }
+
+        // Haftalık yedek: İndirilenler/PolePosition klasörüne yazar, izin gerektirmez
+        @JavascriptInterface
+        public boolean otomatikYedek(String ad, String icerik) {
+            return OtoYedek.yaz(getApplicationContext(), ad, icerik);
         }
 
         @JavascriptInterface

@@ -49,6 +49,8 @@ public class Alarm extends BroadcastReceiver {
         if (MainActivity.onde) return;
         // bitiş bildirimi duyulsun diye önce Rahatsız Etme bırakılır
         Sessiz.ayarla(c, false);
+        // süre doldu: "devam ediyor" bildirimi kalmasın
+        StudyNotificationService.kapat(c);
         boolean sesli = i.getBooleanExtra("sesli", true);
         String kanal = sesli ? "sayac_sesli" : "sayac_sessiz";
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);

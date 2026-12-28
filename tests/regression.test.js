@@ -83,3 +83,15 @@ test("Sinematik mod yalnızca görsel efektleri içerir; HUD ve ek kamera yoktur
   assert.match(html, /const UFUK_ACI=\[\{ad:'Ufuk'.*\{ad:'Kutup'/);
   assert.doesNotMatch(html, /localStorage\.clear\s*\(/);
 });
+
+test("çalışma günü 04:00'te biter", () => {
+  const satirlar = ["const GUN_BASI=", "const kaydir=", "const gun="].map(on => {
+    const x = html.split("\n").find(l => l.startsWith(on));
+    assert.ok(x, on + " bulunamadı");
+    return x;
+  });
+  const gun = vm.runInNewContext(satirlar.join("\n") + ";gun");
+  assert.equal(gun(new Date(2026, 11, 29, 3, 59).getTime()), "2026-12-28");
+  assert.equal(gun(new Date(2026, 11, 29, 4, 0).getTime()), "2026-12-29");
+  assert.equal(gun(new Date(2027, 0, 1, 0, 30).getTime()), "2026-12-31");
+});

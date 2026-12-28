@@ -33,6 +33,7 @@
                 android:value="Ongoing study timer notification" />
         </service>
         <receiver android:name=".Alarm" android:exported="false" />
+        <receiver android:name=".Komut" android:exported="false" />
         <receiver android:name=".Widget" android:exported="false" android:label="Pole Position">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

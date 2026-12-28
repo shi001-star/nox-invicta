@@ -5,6 +5,7 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
@@ -13,9 +14,9 @@ import android.os.IBinder;
 
 public class StudyNotificationService extends Service {
     private static final String CHANNEL = "study_timer_ongoing";
-    private static final int NOTIFICATION_ID = 2;
-    private static final String PREFS = "study_notification";
-    private static final String ACTIVE = "active";
+    static final int NOTIFICATION_ID = 2;
+    static final String PREFS = "study_notification";
+    static final String ACTIVE = "active";
     private static final String TITLE = "title";
     private static final String BREAK = "break";
     private static final String STARTED_AT = "started_at";
@@ -42,23 +43,27 @@ public class StudyNotificationService extends Service {
 
         if (intent != null) {
             String title = intent.getStringExtra("ders");
-            boolean isBreak = intent.getBooleanExtra("mola", false);
-            long elapsed = Math.max(0L, intent.getLongExtra("gecen_ms", 0L));
+            long kalan = intent.getLongExtra("kalan_ms", 0L);
+            boolean duraklatildi = intent.getBooleanExtra("duraklatildi", false);
             prefs.edit()
                     .putBoolean(ACTIVE, true)
                     .putString(TITLE, title == null || title.trim().isEmpty() ? "Çalışma" : title)
-                    .putBoolean(BREAK, isBreak)
-                    .putLong(STARTED_AT, System.currentTimeMillis() - elapsed)
+                    .putBoolean(BREAK, intent.getBooleanExtra("mola", false))
+                    .putBoolean("duraklatildi", duraklatildi)
+                    // süreli sayaçta: çalışırken bitiş anı, duraklamışken kalan süre
+                    .putLong("bitis", !duraklatildi && kalan > 0 ? System.currentTimeMillis() + kalan : 0L)
+                    .putLong("kalan", duraklatildi ? kalan : 0L)
+                    .putString("bitis_baslik", intent.getStringExtra("bitis_baslik"))
+                    .putBoolean("sesli", intent.getBooleanExtra("sesli", true))
                     .apply();
+            // sayaç yeniden çalışıyorsa eski "Rahatsız Etme açıktı" bilgisi geçersizdir
+            if (!duraklatildi) prefs.edit().remove("sessizdi").apply();
         } else if (!prefs.getBoolean(ACTIVE, false)) {
             stopSelf();
             return START_NOT_STICKY;
         }
 
-        String title = prefs.getString(TITLE, "Çalışma");
-        boolean isBreak = prefs.getBoolean(BREAK, false);
-        long startedAt = prefs.getLong(STARTED_AT, System.currentTimeMillis());
-        Notification notification = buildNotification(title, isBreak, startedAt);
+        Notification notification = buildNotification(this);
         if (Build.VERSION.SDK_INT >= 34) {
             startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         } else {
@@ -67,13 +72,21 @@ public class StudyNotificationService extends Service {
         return START_STICKY;
     }
 
-    private Notification buildNotification(String title, boolean isBreak, long startedAt) {
-        Intent launch = getPackageManager().getLaunchIntentForPackage(getPackageName());
+    static void kapat(Context c) {
+        c.getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(ACTIVE, false).apply();
+        c.stopService(new Intent(c, StudyNotificationService.class));
+    }
+
+    static Notification buildNotification(Context c) {
+        SharedPreferences prefs = c.getSharedPreferences(PREFS, MODE_PRIVATE);
+        boolean isBreak = prefs.getBoolean(BREAK, false);
+        boolean duraklatildi = prefs.getBoolean("duraklatildi", false);
+        Intent launch = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
         PendingIntent contentIntent = launch == null ? null : PendingIntent.getActivity(
-                this, 0, launch, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        String heading = isBreak ? "Mola devam ediyor" : "Çalışma devam ediyor";
-        String detail = isBreak ? "Mola" : title;
-        Notification.Builder builder = new Notification.Builder(this, CHANNEL)
+                c, 0, launch, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        String heading = duraklatildi ? "Duraklatıldı" : isBreak ? "Mola devam ediyor" : "Çalışma devam ediyor";
+        String detail = isBreak ? "Mola" : prefs.getString(TITLE, "Çalışma");
+        Notification.Builder builder = new Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.notification_timer)
                 .setContentTitle(heading)
                 .setContentText(detail)
@@ -82,9 +95,18 @@ public class StudyNotificationService extends Service {
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setShowWhen(false)
-                .setPriority(Notification.PRIORITY_LOW);
+                .setPriority(Notification.PRIORITY_LOW)
+                .addAction(duraklatildi ? dugme(c, "devam", "Devam", 11) : dugme(c, "duraklat", "Duraklat", 10))
+                .addAction(dugme(c, "bitir", "Bitir", 12));
         if (contentIntent != null) builder.setContentIntent(contentIntent);
         return builder.build();
+    }
+
+    private static Notification.Action dugme(Context c, String komut, String yazi, int kod) {
+        Intent i = new Intent(c, Komut.class).setAction(komut);
+        PendingIntent p = PendingIntent.getBroadcast(c, kod, i,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        return new Notification.Action.Builder(null, yazi, p).build();
     }
 
     @Override
