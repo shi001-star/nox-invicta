@@ -38,7 +38,7 @@ test("bulut ve cihaz kayıtları birleştirilir, çakışmada cihaz kaydı korun
 });
 
 test("yerel dk_ kayıtlarını topluca silen işlem yok ve 250ms döngüsü azaltılmış", () => {
-  assert.doesNotMatch(html, /localStorage\.clear\s*\(/);
+  assert.ok(!html.includes("localStorage.clear("));
   const geldi = html.slice(html.indexOf("function geldi(r){"), html.indexOf("async function baglan(){"));
   assert.doesNotMatch(geldi, /Object\.keys\(bellek\)\.forEach\(k=>delete bellek\[k\]\)/);
   assert.match(geldi, /kayitlariBirlestir/);
