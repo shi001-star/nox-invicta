@@ -97,7 +97,7 @@ test("çalışma günü 04:00'te biter", () => {
 });
 
 test("Meridian üçüncü sayaç tasarımı ayarlardan seçilir ve mevcut sayaç akışına bağlanır", () => {
-  assert.match(html, /const SURUM="10\\.78"/);
+  assert.ok(html.includes('const SURUM="10.78"'));
   assert.ok(html.includes("function sayacMeridian()"));
   assert.ok(html.includes("function meridianYazi(g,h)"));
   assert.ok(html.includes("['meridian','Meridian']"));
