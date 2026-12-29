@@ -1045,6 +1045,7 @@ function sabitle(){
 addEventListener('resize',()=>sabitle());
 function ciz(){
   if(yuklendi&&ayar().tasarim==='kokpit'){const y=ayar();y.tasarim='kadran';koy('ayar',y)}
+  if(yuklendi&&ayar().tasarim==='zenit'){const y=ayar();y.tasarim='kadran';koy('ayar',y)}
   // Kaldırılan sayaç tercihini Kadran'a döndür; çalışma kayıtlarına dokunma.
   const kaydirma=scrollY; // yenilenince bulunduğun yerde kal
   gorunumUygula();
