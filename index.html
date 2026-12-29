@@ -2132,7 +2132,7 @@ function saliseDongusu(){
   const e=$("sure");if(!e)return;
   const d=durum();if(!d.bas&&!acilisT0)return;
   const g=gecen(d),h=hedefSn(d);
-  if($('ufuk'))ufukYazi(g,h);else if($('zenit'))meridianYazi(g,h);else if($('zenit'))meridianYazi(g,h);else kadranIbre(g,h);
+  if($('ufuk'))ufukYazi(g,h);else if($('zenit'))meridianYazi(g,h);else kadranIbre(g,h);
   const yay=$('yay');if(yay){let oran=h?Math.min(1,g/h):(g%60)/60;if(h)oran=1-oran;yay.style.strokeDashoffset=100-oran*100;yay.style.opacity=oran?1:0;}
 }
 function tazele(){
@@ -2151,7 +2151,7 @@ function tazele(){
   if($('bugunK'))$('bugunK').textContent=kisa(bugun);
   if($('kalanK'))$('kalanK').textContent=bugun>=hedef?'Tamam ✓':kisa(hedef-bugun);
   if($('kd'))kadranTazele(d,g,h,bugun,hedef);
-  if($('ufuk'))ufukYazi(g,h);
+  if($('ufuk'))ufukYazi(g,h);else if($('zenit'))meridianYazi(g,h);
 }
 // Büyük rakam, küçük birim: "3 sa 20 dk"
 function sureYaz(sn,sinif){
