@@ -1,4 +1,4 @@
-# Pole Position: çalışma kuralları
+# Nox Invicta: çalışma kuralları
 
 YKS ders çalışma kronometresi. Sahibi bu depoda birden fazla yapay zekâ hesabıyla çalışıyor; aşağıdaki kurallar hepsi için geçerli.
 

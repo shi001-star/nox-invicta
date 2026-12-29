@@ -750,7 +750,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.70";
+const SURUM="10.71";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -2048,7 +2048,7 @@ function otomatikYedek(){
   const P=window.PolePos;
   if(otoDenendi||!P?.otomatikYedek||!kayitlar().length||Date.now()-al("otoYedek",0)<7*864e5)return;
   otoDenendi=true;
-  try{if(P.otomatikYedek("PolePosition-otomatik-"+gun()+".json",yedekMetni()))koy("otoYedek",Date.now())}catch{}
+  try{if(P.otomatikYedek("NoxInvicta-otomatik-"+gun()+".json",yedekMetni()))koy("otoYedek",Date.now())}catch{}
 }
 // Yedek dosyasındaki değerler uygulamanın beklediği biçimde mi (bozuk dosya hiçbir şeyi değiştirmeden reddedilir)
 function yedekSaglam(veri){
@@ -2132,7 +2132,7 @@ function ayarlar(){
   const geriYukle=el("button",{type:"button",textContent:"Yedekten geri yükle",className:"genis",onclick:()=>dosya.click()});
   const sonYedek=Math.max(al("sonYedek",0),al("otoYedek",0));
   const yedekBilgi=el("p",{className:"soluk orta",textContent:sonYedek?"Son yedek: "+new Date(sonYedek).toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"}):"Henüz yedek alınmadı."});
-  const otoBilgi=window.PolePos?.otomatikYedek?el("p",{className:"soluk orta",textContent:"Haftada bir otomatik yedek: İndirilenler/PolePosition"}):"";
+  const otoBilgi=window.PolePos?.otomatikYedek?el("p",{className:"soluk orta",textContent:"Haftada bir otomatik yedek: İndirilenler/NoxInvicta"}):"";
 
   ekle(el("div",{className:"marka"},el("b",{textContent:"Ayarlar"})),
     bolum('Sayaç tasarımı',a.tasarim==='ufuk'?'Olay Ufku':'Kadran',el('div',{className:'secici'},...[['kadran','Kadran'],['ufuk','Olay Ufku']].map(([k,t])=>dugme(t,()=>{const y=ayar();y.tasarim=k;koy('ayar',y);ciz()},(a.tasarim||'kadran')===k?'secili':''))),...(a.tasarim==='ufuk'?[el('div',{className:'secici'},...[[true,'Sinema efekti'],[false,'Eski görünüm']].map(([k,t])=>dugme(t,()=>{koy('ufukSinema',k);ciz()},al('ufukSinema',true)===k?'secili':'')))]:[])),

@@ -11,7 +11,7 @@ import android.provider.MediaStore;
 
 import java.io.OutputStream;
 
-// İndirilenler/PolePosition klasörüne yedek yazar; uygulamanın kendi yazdığı son 4 dosya tutulur
+// İndirilenler/NoxInvicta klasörüne yedek yazar; uygulamanın kendi yazdığı son 4 dosya tutulur
 final class OtoYedek {
     static boolean yaz(Context c, String ad, String icerik) {
         ContentResolver r = c.getContentResolver();
@@ -20,7 +20,7 @@ final class OtoYedek {
             ContentValues v = new ContentValues();
             v.put(MediaStore.MediaColumns.DISPLAY_NAME, ad);
             v.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
-            v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/PolePosition");
+            v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/NoxInvicta");
             v.put(MediaStore.MediaColumns.IS_PENDING, 1);
             yeni = r.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
             if (yeni == null) return false;
@@ -41,7 +41,7 @@ final class OtoYedek {
     private static void eskileriSil(ContentResolver r) {
         try (Cursor k = r.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI,
                 new String[]{MediaStore.MediaColumns._ID},
-                MediaStore.MediaColumns.DISPLAY_NAME + " LIKE ?", new String[]{"PolePosition-otomatik-%"},
+                MediaStore.MediaColumns.DISPLAY_NAME + " LIKE ?", new String[]{"NoxInvicta-otomatik-%"},
                 MediaStore.MediaColumns.DATE_ADDED + " DESC")) {
             if (k == null) return;
             for (int n = 0; k.moveToNext(); n++)

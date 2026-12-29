@@ -236,7 +236,7 @@ public class MainActivity extends Activity {
             return Komut.al(getApplicationContext());
         }
 
-        // Haftalık yedek: İndirilenler/PolePosition klasörüne yazar, izin gerektirmez
+        // Haftalık yedek: İndirilenler/NoxInvicta klasörüne yazar, izin gerektirmez
         @JavascriptInterface
         public boolean otomatikYedek(String ad, String icerik) {
             return OtoYedek.yaz(getApplicationContext(), ad, icerik);
