@@ -17,6 +17,40 @@
 .tSaat::after{content:'';display:block;width:120px;height:1px;margin:16px auto 6px;background:linear-gradient(90deg,transparent,#d9b36c,transparent)}
 .uEvre #tEvre{font-size:9.5px;font-weight:600;letter-spacing:.46em;color:#c9a667}
 .uEvre i,.uEvre i:first-child,.uEvre i:last-child{display:none}
+
+/* ===== Meridian: editorial chronometer ===== */
+#zenit{--zn:#a9e5df;--zn2:#e5fbf7;position:relative;isolation:isolate;margin:14px -5px 0;padding:22px 18px 18px;border:1px solid rgba(177,226,220,.14);border-radius:30px;overflow:hidden;background:linear-gradient(145deg,rgba(24,43,45,.72),rgba(8,13,16,.96) 58%,rgba(9,13,17,.98));box-shadow:0 22px 50px -32px #000,inset 0 1px 0 rgba(255,255,255,.06)}
+#zenit::before{content:"";position:absolute;z-index:-1;width:260px;height:260px;right:-120px;top:-150px;border-radius:50%;background:radial-gradient(circle,rgba(108,205,192,.16),transparent 68%);pointer-events:none}
+#zenit .znHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#zenit .znEyebrow{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:#83aaa7}
+#zenit .znLive{display:flex;align-items:center;gap:7px;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#9eb8b6}
+#zenit .znLive i{width:5px;height:5px;border-radius:50%;background:#79d8c4;box-shadow:0 0 10px #79d8c4}
+#zenit .znStage{position:relative;width:min(78vw,286px);aspect-ratio:1;margin:20px auto 14px;display:grid;place-items:center}
+#zenit .znStage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#zenit .znTrack{fill:none;stroke:rgba(201,238,232,.09);stroke-width:1.2}
+#zenit .znArc{fill:none;stroke:url(#znGradient);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .35s linear}
+#zenit .znTick{stroke:rgba(207,238,232,.25);stroke-width:1}
+#zenit .znCore{position:absolute;inset:15%;border-radius:50%;background:radial-gradient(circle at 50% 32%,rgba(177,226,220,.1),transparent 60%),linear-gradient(145deg,rgba(255,255,255,.025),rgba(0,0,0,.22));box-shadow:inset 0 0 0 1px rgba(203,242,235,.07),0 16px 38px rgba(0,0,0,.24)}
+#zenit .znReadout{position:relative;display:grid;justify-items:center;gap:10px;text-align:center}
+#zenit .znPhase{font-size:9px;letter-spacing:.34em;padding-left:.34em;text-transform:uppercase;color:#8ebbb5}
+#zenit .znTime{font-size:clamp(47px,14vw,61px);font-weight:250;letter-spacing:-.065em;line-height:1;font-variant-numeric:tabular-nums;color:#f0faf6;text-shadow:0 0 30px rgba(129,213,199,.1)}
+#zenit .znTime.uzun{font-size:clamp(37px,10vw,48px);letter-spacing:-.055em}
+#zenit .znHundred{font-size:15px;font-weight:350;letter-spacing:-.02em;color:#83bdb4;margin-left:2px}
+#zenit .znSubject{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#b7c9c5}
+#zenit .znRule{height:1px;background:linear-gradient(90deg,transparent,rgba(173,225,216,.2),transparent);margin:4px 0 16px}
+#zenit .znMetrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#zenit .znMetric{padding:12px 13px;border-radius:17px;background:rgba(226,250,245,.035);border:1px solid rgba(226,250,245,.07);min-width:0}
+#zenit .znMetric span{display:block;font-size:8px;letter-spacing:.23em;text-transform:uppercase;color:#779894}
+#zenit .znMetric b{display:block;margin-top:6px;font-size:17px;font-weight:350;letter-spacing:-.02em;color:#e1f1ed;font-variant-numeric:tabular-nums}
+#zenit .znMetric small{display:block;margin-top:3px;font-size:10px;color:#809995}
+#zenit .znFoot{display:flex;justify-content:space-between;gap:10px;margin-top:14px;font-size:9px;letter-spacing:.12em;color:#6f8986}
+#zenit .znFoot b{font-weight:500;color:#a6c8c2}
+#zenit~.kKont{margin-top:14px}
+#zenit~.kKont .kAna{background:radial-gradient(circle at 32% 24%,#e8fffa,#8bd8cc 62%,#367d76);color:#071614;box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 0 0 1px rgba(180,239,228,.22),0 0 0 7px rgba(116,205,190,.09),0 16px 30px -12px rgba(74,174,159,.55)}
+#zenit~.kKont .kYan{background:linear-gradient(145deg,rgba(187,228,220,.1),rgba(255,255,255,.015));border-color:rgba(187,228,220,.14)}
+#zenit~.kIkinci button{color:#a8d5cd;border-color:rgba(187,228,220,.1);background:rgba(187,228,220,.035)}
+@media(max-height:740px){#zenit{padding:15px 15px 14px;margin-top:8px}#zenit .znStage{width:min(67vw,238px);margin:10px auto 8px}#zenit .znMetric{padding:9px 11px}}
+@media(prefers-reduced-motion:reduce){#zenit .znArc{transition:none}}
 </style></head><body>
 <style>
 :root{--arka:#08080a;--orta:#08080a;--kart:rgba(255,255,255,.035);--kart2:rgba(255,255,255,.065);--cizgi:rgba(255,255,255,.08);
@@ -768,7 +802,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.77";
+const SURUM="10.78";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1011,15 +1045,15 @@ function sabitle(){
 addEventListener('resize',()=>sabitle());
 function ciz(){
   if(yuklendi&&ayar().tasarim==='kokpit'){const y=ayar();y.tasarim='kadran';koy('ayar',y)}
-  // Kaldırılan sayaç tercihini Kadran'a döndür; çalışma kayıtlarına dokunma.
   if(yuklendi&&ayar().tasarim==='zenit'){const y=ayar();y.tasarim='kadran';koy('ayar',y)}
+  // Kaldırılan sayaç tercihini Kadran'a döndür; çalışma kayıtlarına dokunma.
   const kaydirma=scrollY; // yenilenince bulunduğun yerde kal
   gorunumUygula();
   document.body.classList.toggle('odakli',sayfa==='sayac'&&!!durum().bas);
   temaUygula();
   [...$("alt").children].forEach(b=>b.className=b.dataset.s===sayfa?"secili":"");
   $("ekran").replaceChildren();
-  ({sayac:ayar().tasarim==='ufuk'?sayacUfuk:sayacKadran,istatistik,gecmis,ayarlar})[sayfa]();
+  ({sayac:ayar().tasarim==='ufuk'?sayacUfuk:ayar().tasarim==='meridian'?sayacMeridian:sayacKadran,istatistik,gecmis,ayarlar})[sayfa]();
   if(sayfa==="sayac"){
     const d=durum();
     $("ekran").querySelector(".cipler.gizle")?.replaceWith(dersSecici(d.ders,x=>{const y=durum();y.ders=x;koy("durum",y);ciz()},d.bas||d.birikmis));
@@ -1889,6 +1923,41 @@ function ufukYazi(g,h){
   if($('tEvre').textContent!==ev)$('tEvre').textContent=ev;
   $('tEvre').closest('.tSaat').classList.toggle('mola',!!d.mola);
 }
+// ---------- Meridian: sakin, hassas ve odaklı kronometre ----------
+function sayacMeridian(){
+  const d=durum(),basladi=d.bas||d.birikmis;
+  if(!dersler().includes(d.ders)){d.ders=dersler()[0];koy('durum',d)}
+  const modlar=modSecici(d,basladi),[kont,ikinci]=yKumanda(d,basladi);
+  let ticks="";
+  for(let i=0;i<72;i++){
+    const major=i%6===0;
+    ticks+=`<line class="znTick" x1="150" y1="8" x2="150" y2="${major?17:12}" transform="rotate(${i*5} 150 150)" opacity="${major?.72:.3}"/>`;
+  }
+  const sahne=el('section',{id:'zenit'});
+  sahne.innerHTML=`<div class="znHead"><span class="znEyebrow">N O X &nbsp; / &nbsp; M E R I D I A N</span><span class="znLive"><i></i><span id="znLiveText">${d.bas?'AKTİF':'HAZIR'}</span></span></div>
+    <div class="znStage"><svg viewBox="0 0 300 300" aria-hidden="true"><defs><linearGradient id="znGradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#e4fff7"/><stop offset="55%" stop-color="#8bd8cc"/><stop offset="100%" stop-color="#477f7a"/></linearGradient></defs><circle class="znTrack" cx="150" cy="150" r="132"/> ${ticks}<circle class="znArc" id="znArc" cx="150" cy="150" r="132" pathLength="100"/></svg>
+    <div class="znCore"></div><div class="znReadout"><span class="znPhase" id="znPhase">${d.mola?'MOLA':d.bas?'ODAK MODU':'ZAMANIN SANA AİT'}</span><div class="znTime" id="sure">00:00</div><span class="znSubject" id="ust"></span><span class="znHundred" id="salise"></span></div></div>
+    <div class="znRule"></div><div class="znMetrics"><div class="znMetric"><span>BUGÜN</span><b id="bugunK">–</b><small>toplam çalışma</small></div><div class="znMetric"><span>GÜNLÜK HEDEF</span><b id="kalanK">–</b><small>hedefe kalan</small></div></div>
+    <div class="znFoot"><span>DİSİPLİN, HER GÜN.</span><span>TUR <b id="znLap">${String((d.turlar||[]).length+1).padStart(2,'0')}</b></span></div>
+    <span id="altyazi" hidden></span>`;
+  sahne.querySelector("#ust").textContent=d.ders;
+  const cipler=el('div',{className:'cipler gizle'},...dersler().map(x=>dugme(x,()=>{const y=durum();if(y.bas||y.birikmis){bildir('Ders değiştirmek için önce Bitir tuşuna bas.');return}y.ders=x;koy('durum',y);ciz()},d.ders===x?'secili':'')));
+  ekle(...[modlar,cipler,sahne,kont,ikinci,turKarti(d),sinavKarti()].filter(Boolean));
+  meridianYazi(gecen(d),hedefSn(d));
+}
+function meridianYazi(g,h){
+  const d=durum(),[a,sl]=sureParca(g,h),e=$('sure'),arc=$('znArc');
+  if(!e||!arc)return;
+  if(e.textContent!==a)e.textContent=a;
+  e.classList.toggle('uzun',a.length>5);
+  const sa=$('salise');if(sa)sa.textContent=sl?'.'+sl:'';
+  const oran=h?Math.min(1,g/h):(g%60)/60;
+  arc.style.strokeDashoffset=100-(oran*100);
+  const faz=d.mola?'MOLA':d.bas?(d.mod==='pomo'?'POMODORO':'ODAK MODU'):g?'DURAKLATILDI':'ZAMANIN SANA AİT';
+  const p=$('znPhase');if(p&&p.textContent!==faz)p.textContent=faz;
+  const live=$('znLiveText');if(live&&live.textContent!==(d.bas?'AKTİF':g?'BEKLEMEDE':'HAZIR'))live.textContent=d.bas?'AKTİF':g?'BEKLEMEDE':'HAZIR';
+  const lap=$('znLap');if(lap)lap.textContent=String((d.turlar||[]).length+1).padStart(2,'0');
+}
 // ---------- Kadran: kronograf kadranı ----------
 // Çizgiler ilerlemeyi, ibre saniyeyi gösterir. Alt göstergeler: bugün, pozisyon, tur.
 
@@ -2051,7 +2120,7 @@ function saliseDongusu(){
   const e=$("sure");if(!e)return;
   const d=durum();if(!d.bas&&!acilisT0)return;
   const g=gecen(d),h=hedefSn(d);
-  ($('ufuk')?ufukYazi:kadranIbre)(g,h);
+  if($('ufuk'))ufukYazi(g,h);else if($('zenit'))meridianYazi(g,h);else kadranIbre(g,h);
   const yay=$('yay');if(yay){let oran=h?Math.min(1,g/h):(g%60)/60;if(h)oran=1-oran;yay.style.strokeDashoffset=100-oran*100;yay.style.opacity=oran?1:0;}
 }
 function tazele(){
@@ -2070,7 +2139,7 @@ function tazele(){
   if($('bugunK'))$('bugunK').textContent=kisa(bugun);
   if($('kalanK'))$('kalanK').textContent=bugun>=hedef?'Tamam ✓':kisa(hedef-bugun);
   if($('kd'))kadranTazele(d,g,h,bugun,hedef);
-  if($('ufuk'))ufukYazi(g,h);
+  if($('ufuk'))ufukYazi(g,h);else if($('zenit'))meridianYazi(g,h);
 }
 // Büyük rakam, küçük birim: "3 sa 20 dk"
 function sureYaz(sn,sinif){
@@ -2380,7 +2449,7 @@ function ayarlar(){
   const otoBilgi=window.Nox?.otomatikYedek?el("p",{className:"soluk orta",textContent:"Haftada bir otomatik yedek: İndirilenler/NoxInvicta"}):"";
 
   ekle(el("div",{className:"marka"},el("b",{textContent:"Ayarlar"})),
-    bolum('Sayaç tasarımı',a.tasarim==='ufuk'?'Olay Ufku':'Kadran',el('div',{className:'secici'},...[['kadran','Kadran'],['ufuk','Olay Ufku']].map(([k,t])=>dugme(t,()=>{const y=ayar();y.tasarim=k;koy('ayar',y);ciz()},(a.tasarim||'kadran')===k?'secili':''))),...(a.tasarim==='ufuk'?[el('div',{className:'secici'},...[[true,'Sinema efekti'],[false,'Eski görünüm']].map(([k,t])=>dugme(t,()=>{koy('ufukSinema',k);ciz()},al('ufukSinema',true)===k?'secili':'')))]:[])),
+    bolum('Sayaç tasarımı',({'ufuk':'Olay Ufku','meridian':'Meridian'})[a.tasarim]||'Kadran',el('div',{className:'secici'},...[['kadran','Kadran'],['ufuk','Olay Ufku'],['meridian','Meridian']].map(([k,t])=>dugme(t,()=>{const y=ayar();y.tasarim=k;koy('ayar',y);ciz()},(a.tasarim||'kadran')===k?'secili':''))),...(a.tasarim==='ufuk'?[el('div',{className:'secici'},...[[true,'Sinema efekti'],[false,'Eski görünüm']].map(([k,t])=>dugme(t,()=>{koy('ufukSinema',k);ciz()},al('ufukSinema',true)===k?'secili':'')))]:[])),
     bolum("Renk teması",secili,temalar),
     bolum("Süreler ve ses","Hedef "+kisa(a.hedef*60),el("p",{className:"soluk",textContent:"Pomodoro ve mola süreleri dakika cinsinden."}),hedefSatiri,...sureler,satir("Uyarı sesi",sesDugme),sessizSatir,satir("Hedef uyarısı saati",uyariSaat,"12 ile 23 arası")),
     bolum("Dersler",dersler().length+" ders",...dersSatirlari,dersEkle),

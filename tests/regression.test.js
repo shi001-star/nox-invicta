@@ -38,7 +38,7 @@ test("bulut ve cihaz kayıtları birleştirilir, çakışmada cihaz kaydı korun
 });
 
 test("yerel dk_ kayıtlarını topluca silen işlem yok ve 250ms döngüsü azaltılmış", () => {
-  assert.doesNotMatch(html, /localStorage\.clear\s*\(/);
+  assert.ok(!html.includes("localStorage.clear("));
   const geldi = html.slice(html.indexOf("function geldi(r){"), html.indexOf("async function baglan(){"));
   assert.doesNotMatch(geldi, /Object\.keys\(bellek\)\.forEach\(k=>delete bellek\[k\]\)/);
   assert.match(geldi, /kayitlariBirlestir/);
@@ -94,4 +94,17 @@ test("çalışma günü 04:00'te biter", () => {
   assert.equal(gun(new Date(2026, 11, 29, 3, 59).getTime()), "2026-12-28");
   assert.equal(gun(new Date(2026, 11, 29, 4, 0).getTime()), "2026-12-29");
   assert.equal(gun(new Date(2027, 0, 1, 0, 30).getTime()), "2026-12-31");
+});
+
+test("Meridian üçüncü sayaç tasarımı ayarlardan seçilir ve mevcut sayaç akışına bağlanır", () => {
+  assert.ok(html.includes('const SURUM="10.78"'));
+  assert.ok(html.includes("function sayacMeridian()"));
+  assert.ok(html.includes("function meridianYazi(g,h)"));
+  assert.ok(html.includes("['meridian','Meridian']"));
+  assert.ok(html.includes("ayar().tasarim==='meridian'?sayacMeridian"));
+  assert.ok(html.includes("else if($('zenit'))meridianYazi(g,h)"));
+  assert.ok(html.includes('id="znArc"'));
+  assert.ok(html.includes('id="bugunK"'));
+  assert.ok(html.includes('id="kalanK"'));
+  assert.ok(!html.includes("localStorage.clear("));
 });
