@@ -644,7 +644,9 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .gpKayit{touch-action:pan-y}
 .gpKayit:not(.suruk){transition:transform .2s,opacity .2s}
 /* Nebula: kara delik ve altın ayrıntılar da mor-pembeye döner */
-html[data-tema="Nebula"] :is(canvas.uSahne,#ufuk~.tSaat,#ufuk~.tKumanda){filter:hue-rotate(-62deg)}
+html[data-tema="Pembe"] :is(canvas.uSahne,#ufuk~.tSaat,#ufuk~.tKumanda){filter:hue-rotate(-62deg)}
+.kCizim{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.bayrak.kadranli{padding-top:42vh}
 </style>
 
 <main id="ekran"></main><nav id="alt"></nav>
@@ -750,7 +752,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.71";
+const SURUM="10.72";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -935,18 +937,18 @@ function git(s){const degisti=s!==sayfa;stGeri=0;stGun=0;stIsi=0;stGir=true;gecm
   if(degisti){const e=$("ekran");e.classList.remove("gecis");void e.offsetWidth;e.classList.add("gecis");setTimeout(()=>e.classList.remove("gecis"),420)}}
 // ad, vurgu, açık ton, düğme yazısı, zemin ışığı, zemin
 const TEMALAR=[
-  ["Ferrari","#d91e18","#ef3b30","#ffffff","#1f0f10","#08080a","#08080a"],
+  ["Kırmızı","#d91e18","#ef3b30","#ffffff","#1f0f10","#08080a","#08080a"],
   ["Altın","#d9b36c","#f0d9a8","#17130a","#14101f","#040406","#040406"],
   ["Gümüş","#b9c0cc","#eef1f6","#12151b","#17181c","#08080a","#08080a"],
-  ["Papaya","#ff8000","#ffa74d","#1d0e00","#1f150c","#08080a","#08080a"],
-  ["Yarış yeşili","#00a878","#57ddb3","#00150f","#0d1a16","#08080a","#08080a"],
-  ["Gece mavisi","#3d7bff","#8fb3ff","#ffffff","#0f1628","#08080a","#08080a"],
+  ["Turuncu","#ff8000","#ffa74d","#1d0e00","#1f150c","#08080a","#08080a"],
+  ["Yeşil","#00a878","#57ddb3","#00150f","#0d1a16","#08080a","#08080a"],
+  ["Mavi","#3d7bff","#8fb3ff","#ffffff","#0f1628","#08080a","#08080a"],
   ["Bakır","#c97b4a","#efb08a","#1a0d05","#2a160c","#0a0706","#0a0706"],
-  ["Ametist","#8c6bf2","#c4b2ff","#ffffff","#1b1238","#07060d","#07060d"],
-  ["Titanyum","#5cc4e6","#b4ecfa","#04161c","#0c2029","#05090c","#05090c"],
-  ["Nebula","#e58fb8","#ffc6de","#2a0a19","#26102f","#08060d","#08060d"]];
+  ["Mor","#8c6bf2","#c4b2ff","#ffffff","#1b1238","#07060d","#07060d"],
+  ["Turkuaz","#5cc4e6","#b4ecfa","#04161c","#0c2029","#05090c","#05090c"],
+  ["Pembe","#e58fb8","#ffc6de","#2a0a19","#26102f","#08060d","#08060d"]];
 // "Olay Ufku" renk temasının adı artık "Altın": eski seçim kendiliğinden ona döner
-const seciliTema=()=>{const ad=al("tema","Ferrari");return (TEMALAR.find(x=>x[0]===(ad==="Olay Ufku"?"Altın":ad))??TEMALAR[0])[0]};
+const seciliTema=()=>{const k=al("tema","Kırmızı"),ad=({'Ferrari':'Kırmızı','Papaya':'Turuncu','Yarış yeşili':'Yeşil','Gece mavisi':'Mavi','Ametist':'Mor','Titanyum':'Turkuaz','Nebula':'Pembe'})[k]??k;return (TEMALAR.find(x=>x[0]===(ad==="Olay Ufku"?"Altın":ad))??TEMALAR[0])[0]};
 function temaUygula(){
   document.documentElement.lang="tr"; // büyük harfte i → İ olsun
   const t=TEMALAR.find(x=>x[0]===seciliTema());
@@ -1130,6 +1132,32 @@ function sinavKarti(){
   return kap;
 }
 // Günlük hedef ilk kez dolunca kutlama (günde bir kez); Olay Ufku'nda kara delik parlar
+// Hedef kutlaması: Olay Ufku'nda yıldız akışı ve şok dalgası, Kadran'da dolan halka ve onay
+function kutlamaCiz(kutu,ufukta){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  if(!ufukta)kutu.classList.add('kadranli');
+  const c=el('canvas',{className:'kCizim'}),g=c.getContext('2d'),W=innerWidth,H=innerHeight,d=Math.min(devicePixelRatio,2),t0=performance.now();
+  c.width=W*d;c.height=H*d;g.scale(d,d);kutu.append(c);
+  const renk=getComputedStyle(document.documentElement).getPropertyValue('--vurgu').trim()||'#e6cd9b',r=ufukta&&$('ufuk')?.getBoundingClientRect();
+  const x=W/2,y=r?r.top+r.height/2:H*.34,R=Math.min(W*.26,115);
+  const yildiz=Array.from({length:160},()=>({a:Math.random()*7,r:R+Math.random()*W,s:Math.random()*1.4+.3}));
+  const yum=v=>1-Math.pow(1-Math.min(1,Math.max(0,v)),3);
+  const yay=(cr,a,b,rk,w)=>{g.beginPath();g.arc(x,y,cr,a,b);g.strokeStyle=rk;g.lineWidth=w;g.stroke()};
+  const ciz=n=>{if(!c.isConnected)return;const t=Math.max(0,(n-t0)/1000);g.clearRect(0,0,W,H);
+    if(ufukta){
+      for(const q of yildiz){const k=yum((t-.2)/2.6),cr=q.r+(R*.7-q.r)*k*.8,a=q.a+k*2.2*R/cr;g.globalAlpha=Math.max(0,1-t/4);yay(cr,a-k*.25,a+.006,'#ffecc8',q.s)}
+      g.globalAlpha=1;
+      for(let i=0;i<3;i++){const p=(t-1.1-i*.22)/1.6;if(p>0&&p<1){g.globalAlpha=(1-p)*.8;yay(R*.7+yum(p)*W,0,7,'#ffd68c',(1-p)*(9-i*2.5));g.globalAlpha=1}}
+    }else{
+      const dol=yum((t-.2)/1.4),sol=yum((t-2)/.6),ib=yum((t-.2)/1.6)*6.283-1.571,p=yum((t-2.1)/.7);
+      for(let i=0;i<60;i++){const a=i/60*6.283-1.571,u=R-(i%5?10:16);g.beginPath();g.moveTo(x+Math.cos(a)*u,y+Math.sin(a)*u);g.lineTo(x+Math.cos(a)*(R-4),y+Math.sin(a)*(R-4));g.strokeStyle=i/60<=dol?'#fff':'#3a3a42';g.lineWidth=i%5?1:2.5;g.stroke()}
+      yay(R+6,0,7,'#1d1d24',4);if(dol>0)yay(R+6,-1.571,-1.571+dol*6.283,renk,4);
+      g.globalAlpha=1-sol;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(ib)*(R-22),y+Math.sin(ib)*(R-22));g.strokeStyle=renk;g.lineWidth=3;g.stroke();g.globalAlpha=1;
+      if(p>0){const A=[x-R*.32,y],M=[x-R*.08,y+R*.23],B=[x+R*.36,y-R*.22],ara=(u,v,k)=>[u[0]+(v[0]-u[0])*k,u[1]+(v[1]-u[1])*k];
+        g.beginPath();g.moveTo(...A);g.lineTo(...ara(A,M,Math.min(1,p*2.5)));if(p>.4)g.lineTo(...ara(M,B,(p-.4)/.6));g.strokeStyle='#fff';g.lineWidth=4;g.stroke()}
+    }
+    if(t<4)requestAnimationFrame(ciz)};
+  requestAnimationFrame(ciz)}
 function bayrakBak(){
   if(al('bayrak','')===gun()||unutuldu(durum())||document.querySelector('.ozetSayfa'))return;
   const d=durum(),bugun=gunSure(gun())+(d.mola?0:gecen(d));
@@ -1138,10 +1166,9 @@ function bayrakBak(){
   const ufukta=sayfa==='sayac'&&ayar().tasarim==='ufuk'&&!!uf&&!$('sade');
   if(ufukta){scrollTo(0,0);uf.kutla=uf.yildiz=uf.elle=performance.now();uf.FL=1}
   const kutu=el('div',{className:'bayrak kutlama'+(ufukta?' saydam':''),role:'status',onclick:()=>kutu.remove()},
-    el('div',{className:'kHalka'},el('i'),el('i'),el('i')),
     el('b',{textContent:'Hedef tamam'}),el('span',{textContent:'Bugün '+kisa(Math.floor(bugun))}),
     el('div',{className:'soluk',textContent:'Kapatmak için dokun'}));
-  document.body.append(kutu);setTimeout(()=>kutu.remove(),7000);
+  document.body.append(kutu);kutlamaCiz(kutu,ufukta);setTimeout(()=>kutu.remove(),7000);
 }
 // Tur zamanları tablosu: en yeni tur üstte, en hızlısı mor
 function turKarti(d){
