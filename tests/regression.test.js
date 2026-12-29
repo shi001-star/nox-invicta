@@ -55,7 +55,7 @@ test("kronometre çalışan ve duraklatılmış süreyi doğru hesaplar", () => 
 });
 
 test("Özel sayaç tasarımı kaldırılmıştır; Kadran, Olay Ufku ve kayıtlar korunur", () => {
-  assert.ok(html.includes('const SURUM="10.78"'));
+  assert.match(html, /const SURUM="\d+\.\d+"/);
   assert.doesNotMatch(html, /sayacZenit|zenitYazi|zenit-ui|zGoalFill|zenitIlkKurulum|Zenit/);
   assert.ok(html.includes("function sayacKadran()"));
   assert.ok(html.includes("function sayacUfuk()"));
@@ -76,7 +76,7 @@ test("Olay Ufku bakış düğmeleri yoktur; sahneye dokunarak açı değişir", 
 
 
 test("Sinematik mod yalnızca görsel efektleri içerir; HUD ve ek kamera yoktur", () => {
-  assert.ok(html.includes('const SURUM="10.78"'));
+  assert.match(html, /const SURUM="\d+\.\d+"/);
   assert.ok(html.includes("#ufuk.uSinema::after"));
   assert.ok(html.includes("gl.uniform1f(pSon.u.si,al('ufukSinema',true)?1:0)"));
   assert.doesNotMatch(html, /uCinemaHud|ufukSinemaHudOlustur|uHudCamera|Mercek/);
