@@ -669,6 +669,8 @@ html.patlama .tSaat::after,html.patlama #ufuk::after{opacity:0!important}
 <div id="bildirim" role="status" hidden></div>
 <dialog id="soru"><p id="soruMetni"></p><div class="sira"><button id="hayir">Vazgeç</button><button id="evet" class="ana">Evet</button></div></dialog>
 <script>
+// Telefon köprüsü: eski APK bunu "PolePos" adıyla verir
+window.Nox=window.Nox||window.PolePos;
 "use strict";
 const $=id=>document.getElementById(id);
 function el(ad,oz={},...c){const e=document.createElement(ad);
@@ -699,7 +701,7 @@ function sor(t){return new Promise(coz=>{const d=$("soru");if(d.open){coz(false)
   $("evet").onclick=()=>bit(true);$("hayir").onclick=()=>bit(false);d.oncancel=()=>coz(false);d.showModal()})}
 // Yedek: dosya adını ve kaydedilecek yeri kullanıcı seçer
 async function yedekKaydet(ad,veri){
-  if(window.PolePos?.kaydet){return await new Promise((coz,red)=>{window.__yedekSonuc=(ok,adi)=>{if(ok)coz(adi||null);else red(Object.assign(new Error(adi?'hata':'iptal'),{name:adi?'Error':'AbortError'}))};window.PolePos.kaydet(ad,veri)})}
+  if(window.Nox?.kaydet){return await new Promise((coz,red)=>{window.__yedekSonuc=(ok,adi)=>{if(ok)coz(adi||null);else red(Object.assign(new Error(adi?'hata':'iptal'),{name:adi?'Error':'AbortError'}))};window.Nox.kaydet(ad,veri)})}
   const blob=new Blob([veri],{type:"application/json"});
   if(window.showSaveFilePicker){try{const h=await showSaveFilePicker({suggestedName:ad,types:[{description:"Yedek dosyası",accept:{"application/json":[".json"]}}]});const w=await h.createWritable();await w.write(blob);await w.close();return h.name||null}catch(e){if(e.name==="AbortError")throw e}}
   const f=new File([blob],ad,{type:"application/json"});
@@ -768,7 +770,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.75";
+const SURUM="10.76";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -816,7 +818,7 @@ function bip(){
     o.frequency.value=880;g.gain.value=.3;o.start(ses.currentTime+i*.4);o.stop(ses.currentTime+i*.4+.25)}
 }
 async function uyanik(ac){
-  try{window.PolePos?.uyanik?.(!!ac)}catch{}
+  try{window.Nox?.uyanik?.(!!ac)}catch{}
   try{if(ac){kilit=await navigator.wakeLock?.request("screen")}else{await kilit?.release();kilit=null}}catch{}
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&durum().bas)uyanik(true)});
@@ -882,7 +884,7 @@ function unutSor(){
 let calismaBildirimImza="";
 // Bildirimdeki düğmeler basıldıkları anı kuyruğa yazar; sayfa o ana göre uygular
 function bildirimKomutlari(){
-  const kuyruk=window.PolePos?.komutlar?.();if(!kuyruk)return false;
+  const kuyruk=window.Nox?.komutlar?.();if(!kuyruk)return false;
   for(const parca of kuyruk.split(";")){
     const [ad,zaman]=parca.split(":"),an=Number(zaman);if(!(an>0))continue;
     const d=durum(),h=hedefSn(d);
@@ -898,7 +900,7 @@ function bildirimKomutlari(){
 }
 window.komutGeldi=()=>{if(yuklendi)bildirimKomutlari()};
 function calismaBildirimiEsitle(){
-  const P=window.PolePos;if(!P?.calismaBildirimi)return;
+  const P=window.Nox;if(!P?.calismaBildirimi)return;
   const d=durum();
   if(P.bildirimDurumu){
     const acik=!!(d.bas||d.birikmis),ses=!!ayar().ses;
@@ -913,22 +915,22 @@ function calismaBildirimiEsitle(){
     const imza=[d.bas,d.ders,d.mola?1:0].join("|");
     if(imza===calismaBildirimImza)return;
     calismaBildirimImza=imza;
-    window.PolePos.calismaBildirimi(true,d.ders,!!d.mola,gecen(d)*1000);
+    window.Nox.calismaBildirimi(true,d.ders,!!d.mola,gecen(d)*1000);
   }else if(calismaBildirimImza!==null){
     calismaBildirimImza=null;
-    window.PolePos.calismaBildirimi(false,"",false,0);
+    window.Nox.calismaBildirimi(false,"",false,0);
   }
 }
 let alarmAn=null;
 function alarmEsitle(){
-  if(!window.PolePos?.alarm)return;
+  if(!window.Nox?.alarm)return;
   const d=durum(),h=hedefSn(d),an=d.bas&&h?d.bas+h*1000-d.birikmis:0;
   if(an===alarmAn)return;
   // süresi kendiliğinden dolan alarm iptal edilmez: sayfa arkada çalışırken bildirimden önce davranabilir
   const doldu=!an&&alarmAn>0&&alarmAn<=Date.now()+1000;
   alarmAn=an;
   if(doldu||(an&&an<=Date.now()))return;
-  window.PolePos.alarm(an,d.mola?"Mola bitti":d.mod==="pomo"?"Pomodoro bitti":"Geri sayım bitti",!!ayar().ses);
+  window.Nox.alarm(an,d.mola?"Mola bitti":d.mod==="pomo"?"Pomodoro bitti":"Geri sayım bitti",!!ayar().ses);
 }
 function kontrol(){
   bildirimKomutlari(); // bildirimden basılanlar süre hesabından önce uygulanır
@@ -1113,7 +1115,7 @@ function ozetGoster(ders,sn,tur){
 // APK: ana ekran widget'ı ve çalışırken Rahatsız Etme
 let widgetImza='',sessizSon=null;
 function telefonEsitle(){
-  const P=window.PolePos;if(!P||!yuklendi)return;
+  const P=window.Nox;if(!P||!yuklendi)return;
   const d=durum();
   if(P.widget){const sn=Math.floor(gunSure(gun())+(d.mola?0:gecen(d))),h=ayar().hedef*60,imza=[gun(),Math.floor(sn/60),h].join('|');
     if(imza!==widgetImza){widgetImza=imza;P.widget(gun(),sn,h)}}
@@ -2290,7 +2292,7 @@ const yedekMetni=()=>{const v={alinma:Date.now()};Object.entries(bellek).forEach
 // APK: haftada bir İndirilenler klasörüne kendiliğinden yedek (uygulama silinse de dosya kalır)
 let otoDenendi=false;
 function otomatikYedek(){
-  const P=window.PolePos;
+  const P=window.Nox;
   if(otoDenendi||!P?.otomatikYedek||!kayitlar().length||Date.now()-al("otoYedek",0)<7*864e5)return;
   otoDenendi=true;
   try{if(P.otomatikYedek("NoxInvicta-otomatik-"+gun()+".json",yedekMetni()))koy("otoYedek",Date.now())}catch{}
@@ -2328,9 +2330,9 @@ function ayarlar(){
       const y=ayar();y.ses=!y.ses;koy("ayar",y);sesDugme.textContent=y.ses?"Açık":"Kapalı"}});
   const sessizDugme=el("button",{className:"silDugme",textContent:a.rahatsizEtme?"Açık":"Kapalı",onclick:()=>{
       const y=ayar();y.rahatsizEtme=!y.rahatsizEtme;koy("ayar",y);sessizDugme.textContent=y.rahatsizEtme?"Açık":"Kapalı";
-      if(y.rahatsizEtme&&!window.PolePos.rahatsizEtmeIzni()){bildir("Açılan ekranda Nox Invicta'ya izin ver.");window.PolePos.rahatsizEtmeAyari()}
+      if(y.rahatsizEtme&&!window.Nox.rahatsizEtmeIzni()){bildir("Açılan ekranda Nox Invicta'ya izin ver.");window.Nox.rahatsizEtmeAyari()}
       sessizSon=null;telefonEsitle()}});
-  const sessizSatir=window.PolePos?.rahatsizEtme?satir("Rahatsız Etme",sessizDugme,"Sayaç çalışırken bildirimler susar"):"";
+  const sessizSatir=window.Nox?.rahatsizEtme?satir("Rahatsız Etme",sessizDugme,"Sayaç çalışırken bildirimler susar"):"";
   const uyariSaat=el("input",{type:"number",min:12,max:23,value:a.uyari,ariaLabel:"Hedef uyarısı saati",className:"sayi"});
   uyariSaat.onchange=()=>{const v=Math.round(Number(uyariSaat.value));if(v>=12&&v<=23){const y=ayar();y.uyari=v;koy("ayar",y)}else uyariSaat.value=ayar().uyari};
 
@@ -2360,7 +2362,7 @@ function ayarlar(){
     if(!ad.value.trim()||!tarih.value){bildir("Sınav adını ve tarihini gir.");return}
     s.push({ad:ad.value.trim(),tarih:tarih.value,saat:saati.value});koy("sinav",s);ciz()}});
 
-  const dosya=el("input",{type:"file",accept:window.PolePos?"":".json,application/json"});
+  const dosya=el("input",{type:"file",accept:window.Nox?"":".json,application/json"});
   dosya.onchange=async()=>{try{const v=JSON.parse(await dosya.files[0].text()),k=Object.keys(v).filter(x=>x.startsWith("dk_"));
       if(!k.length)throw 0;const veri=k.map(x=>[x.slice(3),JSON.parse(v[x])]);
       if(!yedekSaglam(veri))throw 0;
@@ -2377,7 +2379,7 @@ function ayarlar(){
   const geriYukle=el("button",{type:"button",textContent:"Yedekten geri yükle",className:"genis",onclick:()=>dosya.click()});
   const sonYedek=Math.max(al("sonYedek",0),al("otoYedek",0));
   const yedekBilgi=el("p",{className:"soluk orta",textContent:sonYedek?"Son yedek: "+new Date(sonYedek).toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"}):"Henüz yedek alınmadı."});
-  const otoBilgi=window.PolePos?.otomatikYedek?el("p",{className:"soluk orta",textContent:"Haftada bir otomatik yedek: İndirilenler/NoxInvicta"}):"";
+  const otoBilgi=window.Nox?.otomatikYedek?el("p",{className:"soluk orta",textContent:"Haftada bir otomatik yedek: İndirilenler/NoxInvicta"}):"";
 
   ekle(el("div",{className:"marka"},el("b",{textContent:"Ayarlar"})),
     bolum('Sayaç tasarımı',a.tasarim==='ufuk'?'Olay Ufku':'Kadran',el('div',{className:'secici'},...[['kadran','Kadran'],['ufuk','Olay Ufku']].map(([k,t])=>dugme(t,()=>{const y=ayar();y.tasarim=k;koy('ayar',y);ciz()},(a.tasarim||'kadran')===k?'secili':''))),...(a.tasarim==='ufuk'?[el('div',{className:'secici'},...[[true,'Sinema efekti'],[false,'Eski görünüm']].map(([k,t])=>dugme(t,()=>{koy('ufukSinema',k);ciz()},al('ufukSinema',true)===k?'secili':'')))]:[])),

@@ -1,7 +1,7 @@
 name: apk
 on:
   push:
-    paths: ['android/**', '.github/workflows/apk.yml', '.github/signing/**']
+    paths: ['android/**', '.github/workflows/apk.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -33,11 +33,9 @@ jobs:
           trap 'rm -f "$K"' EXIT
           printf '%s' "$NOX_KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > "$K"
           "$APKSIGNER" sign --v4-signing-enabled false \
-            --ks android/app/pp.jks --ks-key-alias pp --ks-pass pass:poleposition --key-pass pass:poleposition \
-            --next-signer --ks "$K" --ks-key-alias nox --ks-pass env:NOX_KEY_PASS --key-pass env:NOX_KEY_PASS \
-            --lineage .github/signing/nox.lineage --rotation-min-sdk-version 28 \
+            --ks "$K" --ks-key-alias nox --ks-pass env:NOX_KEY_PASS --key-pass env:NOX_KEY_PASS \
             --out NoxInvicta.apk android/app/build/outputs/apk/debug/app-debug.apk
-          SERTIFIKA="$("$APKSIGNER" verify --print-certs --min-sdk-version 29 --max-sdk-version 32 NoxInvicta.apk | sed -n 's/.*certificate SHA-256 digest: *//p' | head -n 1)"
+          SERTIFIKA="$("$APKSIGNER" verify --print-certs --min-sdk-version 29 NoxInvicta.apk | sed -n 's/.*certificate SHA-256 digest: *//p' | head -n 1)"
           echo "İmza: $SERTIFIKA"
           test "$SERTIFIKA" = "ab3d3c3b9e98ec57a4a6bfe849b3ed420f1158bb924992f5c4db660b2d666ed5"
       - name: Yayınla

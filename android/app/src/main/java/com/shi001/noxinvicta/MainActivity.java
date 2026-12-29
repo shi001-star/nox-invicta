@@ -1,4 +1,4 @@
-package com.shi001.poleposition;
+package com.shi001.noxinvicta;
 
 import android.app.Activity;
 import android.app.NotificationManager;
@@ -43,7 +43,7 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        web.addJavascriptInterface(new Kopru(), "PolePos");
+        web.addJavascriptInterface(new Kopru(), "Nox");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {

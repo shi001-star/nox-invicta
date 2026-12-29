@@ -1,21 +1,13 @@
 plugins { id 'com.android.application' }
 android {
-    namespace 'com.shi001.poleposition'
+    namespace 'com.shi001.noxinvicta'
     compileSdk 34
     defaultConfig {
-        applicationId 'com.shi001.poleposition'
+        applicationId 'com.shi001.noxinvicta'
         minSdk 29
         targetSdk 34
-        versionCode 13
+        versionCode 14
         versionName '2.0'
-    }
-    signingConfigs {
-        debug {
-            storeFile file('pp.jks')
-            storePassword 'poleposition'
-            keyAlias 'pp'
-            keyPassword 'poleposition'
-        }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

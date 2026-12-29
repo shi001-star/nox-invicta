@@ -1,4 +1,4 @@
-package com.shi001.poleposition;
+package com.shi001.noxinvicta;
 
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;

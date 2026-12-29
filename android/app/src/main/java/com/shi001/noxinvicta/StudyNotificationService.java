@@ -1,4 +1,4 @@
-package com.shi001.poleposition;
+package com.shi001.noxinvicta;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
