@@ -1,12 +1,14 @@
 name: apk
 on:
   push:
-    paths: ['android/**', '.github/workflows/apk.yml']
+    paths: ['android/**', '.github/workflows/apk.yml', '.github/signing/**']
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
   build:
+    # Yayın yalnız main'den yapılır
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,10 +20,29 @@ jobs:
         with:
           gradle-version: '8.9'
       - run: gradle -p android assembleDebug --no-daemon
+      # Yeni anahtarla imzala. Sır eksikse ya da anahtar yanlışsa burada durur, yayın değişmez.
+      - name: Yeni anahtarla imzala ve doğrula
+        env:
+          NOX_KEY_PASS: ${{ secrets.NOX_KEY_PASS }}
+          NOX_KEYSTORE_B64: ${{ secrets.NOX_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          : "${NOX_KEY_PASS:?NOX_KEY_PASS sırrı yok}" "${NOX_KEYSTORE_B64:?NOX_KEYSTORE_B64 sırrı yok}"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          K="$RUNNER_TEMP/nox.p12"
+          trap 'rm -f "$K"' EXIT
+          printf '%s' "$NOX_KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > "$K"
+          "$APKSIGNER" sign --v4-signing-enabled false \
+            --ks android/app/pp.jks --ks-key-alias pp --ks-pass pass:poleposition --key-pass pass:poleposition \
+            --next-signer --ks "$K" --ks-key-alias nox --ks-pass env:NOX_KEY_PASS --key-pass env:NOX_KEY_PASS \
+            --lineage .github/signing/nox.lineage --rotation-min-sdk-version 28 \
+            --out NoxInvicta.apk android/app/build/outputs/apk/debug/app-debug.apk
+          SERTIFIKA="$("$APKSIGNER" verify --print-certs --min-sdk-version 29 --max-sdk-version 32 NoxInvicta.apk | sed -n 's/.*certificate SHA-256 digest: *//p' | head -n 1)"
+          echo "İmza: $SERTIFIKA"
+          test "$SERTIFIKA" = "ab3d3c3b9e98ec57a4a6bfe849b3ed420f1158bb924992f5c4db660b2d666ed5"
       - name: Yayınla
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk NoxInvicta.apk
           gh release delete apk -y --cleanup-tag || true
           gh release create apk NoxInvicta.apk --title "Nox Invicta APK" --notes "Telefona indirip kur."
