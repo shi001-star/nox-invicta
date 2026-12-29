@@ -1,5 +1,5 @@
 // Önce internetten en yeni sürümü alır; internet yoksa, yavaşsa ya da site hata veriyorsa kayıtlı sürümü açar.
-const K='pole-position-v3';
+const K='nox-invicta-v1';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(K).then(c=>c.addAll(['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'])))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k!==K).map(k=>caches.delete(k)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{

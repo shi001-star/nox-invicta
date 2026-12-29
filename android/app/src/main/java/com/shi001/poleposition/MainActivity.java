@@ -23,7 +23,7 @@ import android.webkit.WebViewClient;
 import java.io.OutputStream;
 
 public class MainActivity extends Activity {
-    static final String ADRES = "https://shi001-star.github.io/pole-position/";
+    static final String ADRES = "https://shi001-star.github.io/nox-invicta/";
     static boolean onde;
     // Bildirim düğmeleri açık sayfaya haber versin diye; sayfa kapanınca boşalır
     private static MainActivity acik;
