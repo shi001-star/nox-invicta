@@ -768,7 +768,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.73";
+const SURUM="10.74";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1195,27 +1195,6 @@ function ufukSovDeger(t){
     FL:1.3*Math.exp(-p*1.6),hz:1+3*Math.exp(-p*.9),GR:1.8*Math.exp(-p*2)*Math.cos(p*5.2),
     AK:1.15*Math.exp(-p*.85),AKT:4.6-p*1.7,PT:p,BY:1.3*Math.exp(-p*7.5),NK:1.1*Math.exp(-p*4.6)};
 }
-// Ses (Uyarı sesi açıksa): derinden yükselen uğultu, sessizlik, patlama, parıltı
-function patlamaSesi(){
-  if(!ayar().ses)return null;
-  sesHazirla();if(!ses)return null;
-  try{
-    const t0=ses.currentTime,ana=ses.createGain();ana.gain.value=.72;ana.connect(ses.destination);
-    const nota=(tip,f0,f1,bas,sure,g,cik)=>{const o=ses.createOscillator(),k=ses.createGain();o.type=tip;
-      o.frequency.setValueAtTime(f0,t0+bas);o.frequency.exponentialRampToValueAtTime(f1,t0+bas+sure);
-      k.gain.setValueAtTime(.0001,t0+bas);k.gain.exponentialRampToValueAtTime(g,t0+bas+cik);k.gain.exponentialRampToValueAtTime(.0001,t0+bas+sure);
-      o.connect(k);k.connect(ana);o.start(t0+bas);o.stop(t0+bas+sure+.05)};
-    nota('sine',34,150,0,4.4,.5,4.1);nota('triangle',68,300,0,4.4,.13,4.1);
-    nota('sine',92,27,PAT,2.6,.9,.02);
-    const n=ses.createBuffer(1,ses.sampleRate*2.4,ses.sampleRate),v=n.getChannelData(0);
-    for(let i=0;i<v.length;i++)v[i]=(Math.random()*2-1)*Math.pow(1-i/v.length,2.2);
-    const kay=ses.createBufferSource(),suz=ses.createBiquadFilter(),g=ses.createGain();kay.buffer=n;suz.type='lowpass';
-    suz.frequency.setValueAtTime(2600,t0+PAT);suz.frequency.exponentialRampToValueAtTime(70,t0+PAT+2);g.gain.value=.75;
-    kay.connect(suz);suz.connect(g);g.connect(ana);kay.start(t0+PAT);
-    [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>nota('sine',f,f*1.002,5.9+i*.13,3.6,.07,.25));
-    return ()=>{try{ana.gain.setTargetAtTime(0,ses.currentTime,.06);setTimeout(()=>ana.disconnect(),500)}catch{}};
-  }catch{return null}
-}
 // Ekrandaki parçalar sarmal çizerek deliğe düşer; sonunda aynı yoldan geri döner
 function patlamaYut(hx,hy){
   const sade=$('sade');let l;
@@ -1308,13 +1287,13 @@ function ufukPatlama(sn){
   const c=el('canvas'),kutu=el('div',{className:'bayrak patlamaKat',role:'status'},c,yazi);
   document.body.append(kutu);
   k.sov=k.elle=performance.now();if(!k.dongu)k.dongu=requestAnimationFrame(ufukDongu);
-  const anim=patlamaYut(hx,hy),ciz=patlamaTuvali(c,hx,hy,k.sov),sesKes=patlamaSesi();
+  const anim=patlamaYut(hx,hy),ciz=patlamaTuvali(c,hx,hy,k.sov);
   const zaman=[[200,[18]],[900,[22]],[1500,[26]],[2000,[32]],[2450,[40]],[2850,[50]],[3200,[70,60,90,50,120,40,180]],[PAT*1000,[520,70,160,70,90,90,50]]]
     .map(([ms,v])=>setTimeout(()=>navigator.vibrate?.(v),ms));
   let bitti=false,donus=false;
   const geri=hizli=>{if(donus)return;donus=true;anim.forEach(a=>{
     a.onfinish=()=>a.cancel();a.updatePlaybackRate(hizli?-5:-1.5);a.play()})};
-  const bitir=()=>{if(bitti)return;bitti=true;zaman.forEach(clearTimeout);navigator.vibrate?.(0);sesKes?.();
+  const bitir=()=>{if(bitti)return;bitti=true;zaman.forEach(clearTimeout);navigator.vibrate?.(0);
     geri(true);k.sov=0;k.kalite=kalite;k.ort=16;k.I=1;k.RO=10;k.J=0;k.FL=.5;k.elle=performance.now();
     document.documentElement.classList.remove('patlama');document.removeEventListener('visibilitychange',bitir);
     kutu.classList.add('cik');setTimeout(()=>{kutu.remove();sabitle()},350)};
@@ -1329,8 +1308,6 @@ function ufukPatlama(sn){
   requestAnimationFrame(dongu);
   return true;
 }
-// Ayarlar'dan izlemek için
-function patlamaIzle(){sesHazirla();git('sayac');setTimeout(()=>ufukPatlama(Math.max(gunSure(gun()),ayar().hedef*60)),900)}
 function bayrakBak(){
   if(al('bayrak','')===gun()||unutuldu(durum())||document.querySelector('.ozetSayfa'))return;
   const d=durum(),bugun=gunSure(gun())+(d.mola?0:gecen(d));
@@ -2370,7 +2347,7 @@ function ayarlar(){
   ekle(el("div",{className:"marka"},el("b",{textContent:"Ayarlar"})),
     bolum('Sayaç tasarımı',a.tasarim==='ufuk'?'Olay Ufku':'Kadran',el('div',{className:'secici'},...[['kadran','Kadran'],['ufuk','Olay Ufku']].map(([k,t])=>dugme(t,()=>{const y=ayar();y.tasarim=k;koy('ayar',y);ciz()},(a.tasarim||'kadran')===k?'secili':''))),...(a.tasarim==='ufuk'?[el('div',{className:'secici'},...[[true,'Sinema efekti'],[false,'Eski görünüm']].map(([k,t])=>dugme(t,()=>{koy('ufukSinema',k);ciz()},al('ufukSinema',true)===k?'secili':'')))]:[])),
     bolum("Renk teması",secili,temalar),
-    bolum("Süreler ve ses","Hedef "+kisa(a.hedef*60),el("p",{className:"soluk",textContent:"Pomodoro ve mola süreleri dakika cinsinden."}),hedefSatiri,(a.tasarim==='ufuk'?satir("Hedef animasyonu",el("button",{className:"silDugme",textContent:"İzle",onclick:patlamaIzle})):""),...sureler,satir("Uyarı sesi",sesDugme),sessizSatir,satir("Hedef uyarısı saati",uyariSaat,"12 ile 23 arası")),
+    bolum("Süreler ve ses","Hedef "+kisa(a.hedef*60),el("p",{className:"soluk",textContent:"Pomodoro ve mola süreleri dakika cinsinden."}),hedefSatiri,...sureler,satir("Uyarı sesi",sesDugme),sessizSatir,satir("Hedef uyarısı saati",uyariSaat,"12 ile 23 arası")),
     bolum("Dersler",dersler().length+" ders",...dersSatirlari,dersEkle),
     bolum("Sınavlar",s.length+" sınav",...sinavSatirlari,ad,el("label",{className:"soluk",htmlFor:"sinavTarih",textContent:"Sınav tarihi"}),tarih,el("label",{className:"soluk",htmlFor:"sinavSaat",textContent:"Sınav saati"}),saati,sinavEkle),
     bolum("Yedek",kol?"Hesapta kayıtlı":"Bu cihazda",yedekBilgi,indir,geriYukle,dosya,otoBilgi),
