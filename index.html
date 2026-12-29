@@ -669,8 +669,6 @@ html.patlama .tSaat::after,html.patlama #ufuk::after{opacity:0!important}
 <div id="bildirim" role="status" hidden></div>
 <dialog id="soru"><p id="soruMetni"></p><div class="sira"><button id="hayir">Vazgeç</button><button id="evet" class="ana">Evet</button></div></dialog>
 <script>
-// Telefon köprüsü: eski APK bunu "PolePos" adıyla verir
-window.Nox=window.Nox||window.PolePos;
 "use strict";
 const $=id=>document.getElementById(id);
 function el(ad,oz={},...c){const e=document.createElement(ad);
@@ -770,7 +768,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.76";
+const SURUM="10.77";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
