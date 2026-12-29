@@ -14,7 +14,7 @@ YKS ders çalışma kronometresi. Sahibi bu depoda birden fazla yapay zekâ hesa
 - **`android/` ve `.github/`** klasörlerine sahibinden açık izin almadan dokunma. `android/` değişirse yeni APK kurulması gerekir: `android/app/build.gradle` içinde `versionCode` artar.
 - **İmza:** APK'lar yalnız "nox" anahtarıyla imzalanır (GitHub Secrets: `NOX_KEY_PASS`, `NOX_KEYSTORE_B64`). `apk.yml` içindeki imza adımı ve sırlar değiştirilmez, silinmez; anahtar dosyası depoya konmaz. Sırları yazdıran ya da dışarı aktaran iş akışı ekleme.
 - **Paket adı** `com.shi001.noxinvicta` değişmez.
-- **Eski APK ile yeni sayfa birlikte çalışır.** Telefon köprüsündeki (`window.Nox`) yeni bir işlevi kullanmadan önce var olduğunu kontrol et.
+- **Telefon köprüsü uyumluluğu:** Yeni APK `window.Nox`, eski APK `window.PolePos` adını sağlar. Eski APK ile yeni web sayfasının birlikte çalışması isteniyorsa `index.html` başında `window.Nox=window.Nox||window.PolePos` uyumluluk takma adı korunmalıdır. Bu takma ad yoksa eski APK yeni sayfanın `Nox` işlevlerine erişemez; bu durumda yeni web sayfasıyla birlikte yeni APK da kurulmalıdır. Köprü adını veya işlevlerini değiştirmeden önce iki APK sürümünün etkisini kontrol et.
 
 ## Tasarım
 - Sade, premium ve kasmayan bir uygulama isteniyor.
