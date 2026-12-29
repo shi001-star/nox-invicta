@@ -106,5 +106,5 @@ test("Meridian üçüncü sayaç tasarımı ayarlardan seçilir ve mevcut sayaç
   assert.ok(html.includes('id="znArc"'));
   assert.ok(html.includes('id="bugunK"'));
   assert.ok(html.includes('id="kalanK"'));
-  assert.doesNotMatch(html, /localStorage\\.clear\\s*\\(/);
+  assert.ok(!html.includes("localStorage.clear("));
 });
