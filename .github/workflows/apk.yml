@@ -22,6 +22,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk PolePosition.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk NoxInvicta.apk
           gh release delete apk -y --cleanup-tag || true
-          gh release create apk PolePosition.apk --title "Pole Position APK" --notes "Telefona indirip kur."
+          gh release create apk NoxInvicta.apk --title "Nox Invicta APK" --notes "Telefona indirip kur."
