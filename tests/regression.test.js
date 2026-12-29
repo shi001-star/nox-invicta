@@ -95,3 +95,16 @@ test("çalışma günü 04:00'te biter", () => {
   assert.equal(gun(new Date(2026, 11, 29, 4, 0).getTime()), "2026-12-29");
   assert.equal(gun(new Date(2027, 0, 1, 0, 30).getTime()), "2026-12-31");
 });
+
+test("Meridian üçüncü sayaç tasarımı ayarlardan seçilir ve mevcut sayaç akışına bağlanır", () => {
+  assert.match(html, /const SURUM="10\\.78"/);
+  assert.ok(html.includes("function sayacMeridian()"));
+  assert.ok(html.includes("function meridianYazi(g,h)"));
+  assert.ok(html.includes("['meridian','Meridian']"));
+  assert.ok(html.includes("ayar().tasarim==='meridian'?sayacMeridian"));
+  assert.ok(html.includes("else if($('zenit'))meridianYazi(g,h)"));
+  assert.ok(html.includes('id="znArc"'));
+  assert.ok(html.includes('id="bugunK"'));
+  assert.ok(html.includes('id="kalanK"'));
+  assert.doesNotMatch(html, /localStorage\\.clear\\s*\\(/);
+});
