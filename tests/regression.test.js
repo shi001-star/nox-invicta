@@ -96,3 +96,18 @@ test("çalışma günü 04:00'te biter", () => {
 });
 
 
+
+test("yerel yazma, uygulama açıldıktan sonra eklenen bilinmeyen dk_ anahtarlarını silmez", () => {
+  const yerel = html.slice(html.indexOf("function yerel(){"), html.indexOf("function koy("));
+  assert.doesNotMatch(yerel, /localStorage\\.removeItem/);
+  assert.match(yerel, /localStorage\\.setItem\\("dk_"/);
+});
+
+test("kayıt birleştirme zaman ve ders alanlarını ayrı anahtarlarla eşleştirir", () => {
+  const birlestir = helper("const kayitlariBirlestir=", "kayitlariBirlestir");
+  const sonuc = birlestir(
+    [{ ders: "23", sure: 60, zaman: 1 }],
+    [{ ders: "3", sure: 90, zaman: 12 }]
+  );
+  assert.equal(sonuc.length, 2);
+});
