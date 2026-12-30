@@ -170,10 +170,17 @@ input.dakika::-webkit-inner-spin-button{-webkit-appearance:none}
 .masa{position:fixed;inset:0;z-index:41;background:radial-gradient(75% 48% at 50% 47%,color-mix(in srgb,var(--vurgu) 8%,transparent),transparent 72%),var(--arka);display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 56px) 24px calc(env(safe-area-inset-bottom,0px) + 40px);touch-action:none}
 .yatay{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);background:var(--arka);text-align:center;touch-action:none}
 .yatay .yDers{font-size:13px;font-weight:600;letter-spacing:.45em;padding-left:.45em;text-transform:uppercase;color:var(--vurgu)}
-.yatay .ySure{font-family:Georgia,'Noto Serif',serif;font-size:min(46vh,24vw);line-height:1.05;font-variant-numeric:tabular-nums;color:var(--vurgu2);white-space:nowrap}
-.yatay.uzun .ySure{font-size:min(40vh,17vw)}
+.yatay .ySure{font-family:Georgia,'Noto Serif',serif;font-size:min(42vh,24vw);line-height:1.05;font-variant-numeric:tabular-nums;color:var(--vurgu2);white-space:nowrap}
+.yatay.uzun .ySure{font-size:min(36vh,17vw)}
 .yatay i{width:220px;height:1px;background:linear-gradient(90deg,transparent,var(--vurgu),transparent)}
 .yatay .yAlt{display:flex;gap:44px;margin-top:2vh;font-size:15px;color:var(--soluk)}
+.yatay .yTus{flex:none;width:60px;height:60px;margin-top:3vh;border-radius:50%;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--vurgu) 60%,transparent);background:color-mix(in srgb,var(--vurgu) 10%,transparent);color:var(--vurgu2);transition:opacity .6s}
+.yatay .yTus svg{width:24px;height:24px;fill:currentColor}
+.yatay.sakin .yTus{opacity:0}
+/* Alttaki sayfa gizlenir: kaydırma çubuğu yatay ekrana taşmasın */
+html.yatayda,html.yatayda body{overflow:hidden!important;height:100%}
+html.yatayda #ekran,html.yatayda nav{display:none!important}
+html.yatayda::-webkit-scrollbar{display:none}
 .masa .mGun{display:flex;align-items:center;gap:16px;font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--soluk)}
 .masa .mGun span{padding-left:.34em}
 .masa .mGun i{width:40px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28))}
@@ -775,7 +782,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.81";
+const SURUM="10.82";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1018,25 +1025,47 @@ function sabitle(){
 addEventListener('resize',()=>sabitle());
 // Yatay masa saati: sayaç sayfasında telefon yan çevrilince büyük saat açılır
 const yatayMq=matchMedia('(orientation:landscape) and (max-height:600px)');
-let yatayZaman=0;
+let yatayZaman=0,yatayOnce='';
+// Her karede yalnız süre hesaplanır; rakam değiştiği an yazılır (aralıklı yoklama saniyeleri kesikli gösteriyordu)
+function yatayDongu(){
+  const d=durum(),imza=[sureYazi(gecen(d),hedefSn(d)),!!d.bas,d.ders,d.mola,new Date().getMinutes()].join('|');
+  if(imza!==yatayOnce){yatayOnce=imza;yatayYaz()}
+  yatayZaman=requestAnimationFrame(yatayDongu);
+}
 function yatayYaz(){
   const k=$('yatay');if(!k)return;
   const d=durum(),g=gecen(d),sure=sureYazi(g,hedefSn(d)),bugun=gunSure(gun())+(d.mola?0:g),hedef=ayar().hedef*60;
   const yaz=(s,v)=>{const e=k.querySelector(s);if(e.textContent!==v)e.textContent=v};
   k.classList.toggle('uzun',sure.length>5);
+  const yol=k.querySelector('.yTus path'),simge=YATAY_SIMGE[d.bas?'dur':'bas'];
+  if(yol.getAttribute('d')!==simge){yol.setAttribute('d',simge);k.querySelector('.yTus').setAttribute('aria-label',d.bas?'Duraklat':'Başlat');yatayUyandir()}
   yaz('.yDers',d.mola?'Mola':d.ders);yaz('.ySure',sure);
   yaz('.ySaat','Saat '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}));
   yaz('.yBugun','Bugün '+kisa(bugun));
   yaz('.yKalan',bugun>=hedef?'Hedef tamam ✓':'Hedefe '+kisa(hedef-bugun));
 }
+// Tuş birkaç saniye sonra kaybolur, ekrana dokununca geri gelir; duraklatılmışken açık kalır
+let yatayGizle=0;
+function yatayUyandir(){
+  const k=$('yatay');if(!k)return;
+  k.classList.remove('sakin');clearTimeout(yatayGizle);
+  yatayGizle=setTimeout(()=>{if(durum().bas)$('yatay')?.classList.add('sakin')},4000);
+}
+const YATAY_SIMGE={dur:'M7 5h3.4v14H7zM13.6 5H17v14h-3.4z',bas:'M8 5l11 7-11 7z'};
 function yatayEsitle(){
   try{window.Nox?.yatay?.(sayfa==='sayac')}catch{}
   const ac=sayfa==='sayac'&&yatayMq.matches;let k=$('yatay');
   if(ac&&!k){
     k=el('div',{id:'yatay',className:'yatay'},el('div',{className:'yDers'}),el('div',{className:'ySure'}),el('i'),
-      el('div',{className:'yAlt'},el('span',{className:'ySaat'}),el('span',{className:'yBugun'}),el('span',{className:'yKalan'})));
-    document.body.append(k);yatayZaman=setInterval(yatayYaz,250);
-  }else if(!ac&&k){k.remove();clearInterval(yatayZaman)}
+      el('div',{className:'yAlt'},el('span',{className:'ySaat'}),el('span',{className:'yBugun'}),el('span',{className:'yKalan'})),
+      el('button',{className:'yTus',type:'button',onclick:()=>{
+        // Gizliyken ilk dokunuş yalnız tuşu gösterir: yanlışlıkla duraklatılmasın
+        if(!k.classList.contains('sakin'))document.querySelector('#ekran .kAna')?.click();
+        yatayUyandir();}}));
+    k.querySelector('.yTus').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg>';
+    k.onclick=e=>{if(!e.target.closest('.yTus'))yatayUyandir()};
+    document.body.append(k);document.documentElement.classList.add('yatayda');scrollTo(0,0);yatayUyandir();yatayOnce='';yatayZaman=requestAnimationFrame(yatayDongu);
+  }else if(!ac&&k){k.remove();cancelAnimationFrame(yatayZaman);clearTimeout(yatayGizle);document.documentElement.classList.remove('yatayda');sabitle()}
   yatayYaz();
 }
 yatayMq.addEventListener('change',()=>{if(yuklendi)yatayEsitle()});
