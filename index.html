@@ -792,7 +792,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.83";
+const SURUM="10.84";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1072,11 +1072,17 @@ function yatayCik(){
   yatayEsitle();
 }
 function yatayTusu(){
-  const d=durum(),goster=sayfa==='sayac'&&!$('yatay')&&!!(d.bas||d.birikmis);let t=$('dondur');
+  const d=durum(),goster=sayfa==='sayac'&&!$('yatay')&&!!d.bas;let t=$('dondur'); // duraklatınca kaybolur
   if(goster&&!t){
     t=el('button',{id:'dondur',className:'dondur',type:'button',onclick:()=>{yatayKilit=false;yatayElle=true;yatayEsitle()}});
     t.innerHTML=DONDUR_SIMGE;t.setAttribute('aria-label','Yatay ekran');document.body.append(t);
-  }else if(!goster&&t)t.remove();
+  }else if(!goster&&t){t.remove();t=null}
+  if(!goster)return;
+  // Kadran tasarımında sağ üstte tarih var: tuş ders kartının hizasında durur ve sayfayla birlikte kayar
+  const k=document.querySelector('#ekran .dersKart');
+  const hizala=ayar().tasarim!=='ufuk'&&k&&k.offsetParent;
+  t.style.position=hizala?'absolute':'';
+  t.style.top=hizala?Math.round(k.getBoundingClientRect().top+scrollY+k.offsetHeight/2-19)+'px':'';
 }
 function yatayEsitle(){
   if(sayfa!=='sayac')yatayElle=yatayKilit=false;
