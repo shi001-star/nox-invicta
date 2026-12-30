@@ -187,6 +187,7 @@ html.yatayda::-webkit-scrollbar{display:none}
 .yatay.cikGizli .dondur.yCik{opacity:0;pointer-events:none}
 /* Elle döndürme: ekran dikeyken içerik 90° çevrilir */
 .yatay.donuk{inset:auto;left:50%;top:50%;width:100vh;height:100vw;transform:translate(-50%,-50%) rotate(90deg);gap:2vw}
+.yatay.donuk.ters{transform:translate(-50%,-50%) rotate(-90deg)}
 .yatay.donuk .ySure{font-size:min(42vw,24vh)}
 .yatay.donuk.uzun .ySure{font-size:min(36vw,17vh)}
 .yatay.donuk .yAlt{margin-top:2vw}
@@ -792,7 +793,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.84";
+const SURUM="10.85";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1067,6 +1068,14 @@ const YATAY_SIMGE={dur:'M7 5h3.4v14H7zM13.6 5H17v14h-3.4z',bas:'M8 5l11 7-11 7z'
 // Elle döndürme: otomatik döndürme kapalıyken yatay ekranı açar; yataydayken çıkarır
 let yatayElle=false,yatayKilit=false;
 const DONDUR_SIMGE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" transform="rotate(45 14.500 14.500)"/><path d="M4 11a8 8 0 0 1 8-7.500M12 3.500 9.600 1.600M12 3.500 10 5.800"/></svg>';
+// Otomatik döndürme kapalıyken telefonun hangi yana çevrildiğini ivmeölçerden anlar
+let yatayYon=90;
+addEventListener('devicemotion',e=>{
+  const x=e.accelerationIncludingGravity?.x;
+  if(x==null||Math.abs(x)<6)return; // dik ya da düz dururken yön değişmez
+  const yon=x>0?90:-90;
+  if(yon!==yatayYon){yatayYon=yon;$('yatay')?.classList.toggle('ters',yon<0)}
+});
 function yatayCik(){
   yatayElle=false;yatayKilit=yatayMq.matches; // telefon yan tutuluyorsa dikeye kilitle
   yatayEsitle();
@@ -1102,6 +1111,7 @@ function yatayEsitle(){
     document.body.append(k);document.documentElement.classList.add('yatayda');scrollTo(0,0);yatayUyandir();yatayOnce='';yatayZaman=requestAnimationFrame(yatayDongu);
   }else if(!ac&&k){k.remove();cancelAnimationFrame(yatayZaman);clearTimeout(yatayGizle);document.documentElement.classList.remove('yatayda');sabitle()}
   k?.classList.toggle('donuk',ac&&!yatayMq.matches);
+  k?.classList.toggle('ters',yatayYon<0);
   yatayYaz();yatayTusu();
 }
 yatayMq.addEventListener('change',()=>{if(yuklendi)yatayEsitle()});
