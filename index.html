@@ -168,6 +168,12 @@ input.dakika::-webkit-inner-spin-button{-webkit-appearance:none}
 .kOrta .kDers{display:none}
 /* Masa saati */
 .masa{position:fixed;inset:0;z-index:41;background:radial-gradient(75% 48% at 50% 47%,color-mix(in srgb,var(--vurgu) 8%,transparent),transparent 72%),var(--arka);display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 56px) 24px calc(env(safe-area-inset-bottom,0px) + 40px);touch-action:none}
+.yatay{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);background:var(--arka);text-align:center;touch-action:none}
+.yatay .yDers{font-size:13px;font-weight:600;letter-spacing:.45em;padding-left:.45em;text-transform:uppercase;color:var(--vurgu)}
+.yatay .ySure{font-family:Georgia,'Noto Serif',serif;font-size:min(46vh,24vw);line-height:1.05;font-variant-numeric:tabular-nums;color:var(--vurgu2);white-space:nowrap}
+.yatay.uzun .ySure{font-size:min(40vh,17vw)}
+.yatay i{width:220px;height:1px;background:linear-gradient(90deg,transparent,var(--vurgu),transparent)}
+.yatay .yAlt{display:flex;gap:44px;margin-top:2vh;font-size:15px;color:var(--soluk)}
 .masa .mGun{display:flex;align-items:center;gap:16px;font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--soluk)}
 .masa .mGun span{padding-left:.34em}
 .masa .mGun i{width:40px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28))}
@@ -769,7 +775,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.80";
+const SURUM="10.81";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1010,6 +1016,30 @@ function sabitle(){
   if(alt<=(ayarda?innerHeight-90:Math.max(innerHeight,parseInt(h.style.getPropertyValue('--tamH'))||0))){scrollTo(0,0);h.classList.add('sabit')}
 }
 addEventListener('resize',()=>sabitle());
+// Yatay masa saati: sayaç sayfasında telefon yan çevrilince büyük saat açılır
+const yatayMq=matchMedia('(orientation:landscape) and (max-height:600px)');
+let yatayZaman=0;
+function yatayYaz(){
+  const k=$('yatay');if(!k)return;
+  const d=durum(),g=gecen(d),sure=sureYazi(g,hedefSn(d)),bugun=gunSure(gun())+(d.mola?0:g),hedef=ayar().hedef*60;
+  const yaz=(s,v)=>{const e=k.querySelector(s);if(e.textContent!==v)e.textContent=v};
+  k.classList.toggle('uzun',sure.length>5);
+  yaz('.yDers',d.mola?'Mola':d.ders);yaz('.ySure',sure);
+  yaz('.ySaat','Saat '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}));
+  yaz('.yBugun','Bugün '+kisa(bugun));
+  yaz('.yKalan',bugun>=hedef?'Hedef tamam ✓':'Hedefe '+kisa(hedef-bugun));
+}
+function yatayEsitle(){
+  try{window.Nox?.yatay?.(sayfa==='sayac')}catch{}
+  const ac=sayfa==='sayac'&&yatayMq.matches;let k=$('yatay');
+  if(ac&&!k){
+    k=el('div',{id:'yatay',className:'yatay'},el('div',{className:'yDers'}),el('div',{className:'ySure'}),el('i'),
+      el('div',{className:'yAlt'},el('span',{className:'ySaat'}),el('span',{className:'yBugun'}),el('span',{className:'yKalan'})));
+    document.body.append(k);yatayZaman=setInterval(yatayYaz,250);
+  }else if(!ac&&k){k.remove();clearInterval(yatayZaman)}
+  yatayYaz();
+}
+yatayMq.addEventListener('change',()=>{if(yuklendi)yatayEsitle()});
 function ciz(){
   if(yuklendi&&ayar().tasarim==='kokpit'){const y=ayar();y.tasarim='kadran';koy('ayar',y)}
   // Kaldırılan sayaç tercihini Kadran'a döndür; çalışma kayıtlarına dokunma.
@@ -1028,6 +1058,7 @@ function ciz(){
   tazele();
   scrollTo(0,kaydirma);
   sabitle();
+  yatayEsitle();
   popUygula();
   if(yuklendi&&bildirimKomutlari())return;
   if(yuklendi)alarmEsitle();
@@ -1798,7 +1829,7 @@ function ufukDongu(z){
   const sakin=!run&&performance.now()-Math.max(k.dal,k.elle)>3000;
   const los=$('sade')?.classList.contains('los')?100:0;
   // patlama sırasında her karede çizer
-  if(!v||(!k.sov&&fark<Math.max(los,run?(k.reduce?90:31):sakin?(k.reduce?260:80):(k.reduce?140:39)))||document.hidden||$('masa'))return;k.son=z;
+  if(!v||(!k.sov&&fark<Math.max(los,run?(k.reduce?90:31):sakin?(k.reduce?260:80):(k.reduce?140:39)))||document.hidden||$('masa')||$('yatay'))return;k.son=z;
   const sade=k.cv.parentNode.id==='sade',kutu=sade?null:k.cv.parentNode;
   if(!sade&&!kutu.offsetParent)return;
   const dt=Math.min(fark,100)/1000,simdi=performance.now(),yum=h=>1-Math.exp(-dt*h);

@@ -283,6 +283,14 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> Sessiz.ayarla(getApplicationContext(), ac));
         }
 
+        // Yalnız sayaç sayfasında yan çevrilebilir; telefonun döndürme kilidine uyar
+        @JavascriptInterface
+        public void yatay(boolean ac) {
+            runOnUiThread(() -> setRequestedOrientation(ac
+                    ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+                    : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT));
+        }
+
         @JavascriptInterface
         public void uyanik(boolean ac) {
             runOnUiThread(() -> {
