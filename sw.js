@@ -11,8 +11,8 @@ self.addEventListener('fetch',e=>{
   const ag=fetch(e.request,{cache:'no-cache'}).then(async r=>{if(r.ok){const c=await caches.open(K);await c.put(e.request,r.clone())}return r});
   e.waitUntil(ag.catch(()=>{}));
   e.respondWith((async()=>{
-    // 3 saniyede sağlam yanıt gelmezse kayıtlı sürüm açılır, indirme arkada sürer
-    const r=await Promise.race([ag.catch(()=>null),new Promise(c=>setTimeout(c,3000,null))]);
+    // 1,2 saniyede sağlam yanıt gelmezse kayıtlı sürüm açılır, indirme arkada sürer
+    const r=await Promise.race([ag.catch(()=>null),new Promise(c=>setTimeout(c,1200,null))]);
     if(r?.ok)return r;
     return await kayitli()||ag;
   })());
