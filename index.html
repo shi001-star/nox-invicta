@@ -186,6 +186,8 @@ html.yatayda::-webkit-scrollbar{display:none}
 .yatay .dondur.yCik{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:14px;transition:opacity .6s}
 .yatay.cikGizli .dondur.yCik{opacity:0;pointer-events:none}
 /* Elle döndürme: ekran dikeyken içerik 90° çevrilir */
+.yFon{position:fixed;inset:0;z-index:59;background:var(--arka)}
+.yatay.cikiyor,.yFon.cikiyor{pointer-events:none}
 .yatay.donuk{inset:auto;left:50%;top:50%;width:100vh;height:100vw;transform:translate(-50%,-50%) rotate(90deg);gap:2vw}
 .yatay.donuk.ters{transform:translate(-50%,-50%) rotate(-90deg)}
 .yatay.donuk .ySure{font-size:min(42vw,24vh)}
@@ -793,7 +795,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.85";
+const SURUM="10.86";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1069,13 +1071,61 @@ const YATAY_SIMGE={dur:'M7 5h3.4v14H7zM13.6 5H17v14h-3.4z',bas:'M8 5l11 7-11 7z'
 let yatayElle=false,yatayKilit=false;
 const DONDUR_SIMGE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" transform="rotate(45 14.500 14.500)"/><path d="M4 11a8 8 0 0 1 8-7.500M12 3.500 9.600 1.600M12 3.500 10 5.800"/></svg>';
 // Otomatik döndürme kapalıyken telefonun hangi yana çevrildiğini ivmeölçerden anlar
-let yatayYon=90;
+let yatayYon=90,yatayAday=0,yatayAdayAn=0;
 addEventListener('devicemotion',e=>{
   const x=e.accelerationIncludingGravity?.x;
-  if(x==null||Math.abs(x)<6)return; // dik ya da düz dururken yön değişmez
+  if(x==null||Math.abs(x)<6){yatayAday=0;return} // dik ya da düz dururken yön değişmez
   const yon=x>0?90:-90;
-  if(yon!==yatayYon){yatayYon=yon;$('yatay')?.classList.toggle('ters',yon<0)}
+  if(yon===yatayYon){yatayAday=0;return}
+  const k=$('yatay');
+  if(k){ // açıkken yön, kısa bir süre aynı kalırsa değişir: sallanınca titremesin
+    if(yon!==yatayAday){yatayAday=yon;yatayAdayAn=performance.now();return}
+    if(performance.now()-yatayAdayAn<180)return;
+  }
+  const eski=yatayYon;yatayYon=yon;yatayAday=0;
+  if(k){k.classList.toggle('ters',yon<0);if(k.classList.contains('donuk'))yatayCevir(k,eski,yon)}
 });
+
+// ---- Yatay ekran geçişleri (yalnız transform ve opacity: kasmaz) ----
+let yatayOrtu=0;
+const yatayAz=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const yatayDonusum=(aci,olcek)=>`translate(-50%,-50%) rotate(${aci}deg) scale(${olcek})`;
+function yatayGir(k,fon){
+  const donuk=k.classList.contains('donuk');
+  fon.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'});
+  if(yatayAz())k.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});
+  else if(donuk)k.animate([{opacity:0,transform:yatayDonusum(0,.62)},{opacity:1,transform:yatayDonusum(yatayYon,1)}],
+    {duration:600,delay:130,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
+  else k.animate([{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'none'}],{duration:520,easing:'cubic-bezier(.22,1,.36,1)'});
+  // Alttaki sayfa, üstü tamamen örtüldükten sonra gizlenir
+  clearTimeout(yatayOrtu);
+  yatayOrtu=setTimeout(()=>{document.documentElement.classList.add('yatayda');scrollTo(0,0)},300);
+}
+function yatayKapat(k){
+  const fon=document.querySelector('.yFon:not(.cikiyor)'),donuk=k.classList.contains('donuk');
+  clearTimeout(yatayOrtu);document.documentElement.classList.remove('yatayda');sabitle();
+  k.removeAttribute('id');k.classList.add('cikiyor');fon?.classList.add('cikiyor');
+  if(sayfa!=='sayac'){k.remove();fon?.remove();return}
+  const sil=()=>{k.remove();fon?.remove()};
+  // Elle açıldıysa geldiği gibi döner; telefon kendisi döndüyse yalnız yumuşakça silinir
+  if(!donuk)k.style.display='none';
+  if(donuk&&!yatayAz())k.animate([{opacity:1,transform:yatayDonusum(yatayYon,1)},{opacity:0,transform:yatayDonusum(0,.62)}],
+    {duration:320,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
+  else if(donuk)k.animate([{opacity:1},{opacity:0}],{duration:260,fill:'forwards'});
+  fon?.animate([{opacity:1},{opacity:0}],{duration:340,delay:donuk?250:0,easing:'ease-in-out',fill:'forwards'});
+  setTimeout(sil,donuk?620:360);
+}
+// Telefon öbür yana çevrilince: yazı küçülerek döner, yerine oturur
+function yatayCevir(k,a0,a1){
+  k.getAnimations().forEach(a=>a.cancel());
+  if(yatayAz()){k.animate([{opacity:0},{opacity:1}],{duration:260});return}
+  const kareler=[];
+  for(let i=0;i<=30;i++){
+    const t=i/30,y=t<.5?4*t*t*t:1-Math.pow(2-2*t,3)/2;
+    kareler.push({transform:yatayDonusum(a0+(a1-a0)*y,1-.34*Math.sin(Math.PI*y))});
+  }
+  k.animate(kareler,{duration:720,easing:'linear'});
+}
 function yatayCik(){
   yatayElle=false;yatayKilit=yatayMq.matches; // telefon yan tutuluyorsa dikeye kilitle
   yatayEsitle();
@@ -1108,10 +1158,12 @@ function yatayEsitle(){
     const c=el('button',{className:'dondur yCik',type:'button',onclick:e=>{e.stopPropagation();yatayCik()}});
     c.innerHTML=DONDUR_SIMGE;c.setAttribute('aria-label','Dikey ekrana dön');k.append(c);
     k.onclick=e=>{if(!e.target.closest('button'))yatayUyandir()};
-    document.body.append(k);document.documentElement.classList.add('yatayda');scrollTo(0,0);yatayUyandir();yatayOnce='';yatayZaman=requestAnimationFrame(yatayDongu);
-  }else if(!ac&&k){k.remove();cancelAnimationFrame(yatayZaman);clearTimeout(yatayGizle);document.documentElement.classList.remove('yatayda');sabitle()}
-  k?.classList.toggle('donuk',ac&&!yatayMq.matches);
-  k?.classList.toggle('ters',yatayYon<0);
+    k.classList.toggle('donuk',!yatayMq.matches);k.classList.toggle('ters',yatayYon<0);
+    document.querySelectorAll('.yatay,.yFon').forEach(e=>e.remove()); // yarım kalan kapanış
+    const fon=el('div',{className:'yFon'});document.body.append(fon,k);
+    yatayGir(k,fon);yatayUyandir();yatayOnce='';yatayZaman=requestAnimationFrame(yatayDongu);
+  }else if(!ac&&k){cancelAnimationFrame(yatayZaman);clearTimeout(yatayGizle);clearTimeout(yatayCikGizle);yatayKapat(k);k=null}
+  else if(k){k.classList.toggle('donuk',!yatayMq.matches);k.classList.toggle('ters',yatayYon<0)}
   yatayYaz();yatayTusu();
 }
 yatayMq.addEventListener('change',()=>{if(yuklendi)yatayEsitle()});
