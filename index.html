@@ -797,7 +797,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.90";
+const SURUM="10.91";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1093,6 +1093,7 @@ let yatayOrtu=0;
 const yatayAz=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const yatayDonusum=(aci,olcek)=>`translate(-50%,-50%) rotate(${aci}deg) scale(${olcek})`;
 function yatayGir(k,fon){
+  if(yatayPerde){document.documentElement.classList.add('yatayda');scrollTo(0,0);return} // perde altında anında yerleşir
   const donuk=k.classList.contains('donuk');
   fon.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'});
   if(yatayAz())k.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});
@@ -1107,7 +1108,7 @@ function yatayKapat(k){
   const fon=document.querySelector('.yFon:not(.cikiyor)'),donuk=k.classList.contains('donuk');
   clearTimeout(yatayOrtu);document.documentElement.classList.remove('yatayda');sabitle();
   k.removeAttribute('id');k.classList.add('cikiyor');fon?.classList.add('cikiyor');
-  if(sayfa!=='sayac'){k.remove();fon?.remove();return}
+  if(sayfa!=='sayac'||yatayPerde){k.remove();fon?.remove();return}
   const sil=()=>{k.remove();fon?.remove()};
   // Elle açıldıysa geldiği gibi döner; telefon kendisi döndüyse yalnız yumuşakça silinir
   if(!donuk)k.style.display='none';
@@ -1128,6 +1129,23 @@ function yatayCevir(k,a0,a1){
   }
   k.animate(kareler,{duration:720,easing:'linear'});
 }
+// Ekran gerçekten dönerken alttaki sayfa ezik görünmesin: dönüş bitene kadar düz bir perde örter
+let yatayPerde=null;
+function yatayPerdele(hedefYatay,is,aninda){
+  if(yatayPerde)return;
+  const p=el('div',{style:'position:fixed;inset:0;z-index:2147483646;background:#08080a'});
+  document.body.append(p);yatayPerde=p;
+  const ac=()=>{is();const bas=performance.now();let otur=0;
+    const bekle=()=>{const z=performance.now();
+      if(!otur&&(yatayMq.matches===hedefYatay||z-bas>1200))otur=z;
+      if(!otur||z-otur<260){requestAnimationFrame(bekle);return}
+      yatayPerde=null;p.style.pointerEvents='none';
+      p.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out',fill:'forwards'}).onfinish=()=>p.remove()};
+    requestAnimationFrame(bekle)};
+  if(aninda)ac();else p.animate([{opacity:0},{opacity:1}],{duration:140,easing:'ease-in'}).onfinish=ac;
+}
+// Yeni APK'da perdeyle, diğerlerinde eski döndürme animasyonuyla
+const yatayGec=(hedefYatay,is)=>window.Nox?.yatayZorla?yatayPerdele(hedefYatay,is):is();
 function yatayCik(){
   yatayElle=false;yatayKilit=yatayMq.matches; // telefon yan tutuluyorsa dikeye kilitle
   yatayEsitle();
@@ -1135,7 +1153,7 @@ function yatayCik(){
 function yatayTusu(){
   const d=durum(),goster=sayfa==='sayac'&&!$('yatay')&&!!d.bas;let t=$('dondur'); // duraklatınca kaybolur
   if(goster&&!t){
-    t=el('button',{id:'dondur',className:'dondur',type:'button',onclick:()=>{yatayKilit=false;yatayElle=true;yatayEsitle()}});
+    t=el('button',{id:'dondur',className:'dondur',type:'button',onclick:()=>yatayGec(true,()=>{yatayKilit=false;yatayElle=true;yatayEsitle()})});
     t.innerHTML=DONDUR_SIMGE;t.setAttribute('aria-label','Yatay ekran');document.body.append(t);
   }else if(!goster&&t){t.remove();t=null}
   if(!goster)return;
@@ -1159,7 +1177,7 @@ function yatayEsitle(){
         if(!k.classList.contains('sakin'))document.querySelector('#ekran .kAna')?.click();
         yatayUyandir();}}));
     k.querySelector('.yTus').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg>';
-    const c=el('button',{className:'dondur yCik',type:'button',onclick:e=>{e.stopPropagation();yatayCik()}});
+    const c=el('button',{className:'dondur yCik',type:'button',onclick:e=>{e.stopPropagation();yatayGec(false,yatayCik)}});
     c.innerHTML=DONDUR_SIMGE;c.setAttribute('aria-label','Dikey ekrana dön');k.append(c);
     k.onclick=e=>{if(!e.target.closest('button'))yatayUyandir()};
     k.classList.toggle('donuk',!yatayMq.matches);k.classList.toggle('ters',yatayYon<0);
@@ -1170,7 +1188,9 @@ function yatayEsitle(){
   else if(k){k.classList.toggle('donuk',!yatayMq.matches);k.classList.toggle('ters',yatayYon<0)}
   yatayYaz();yatayTusu();
 }
-yatayMq.addEventListener('change',()=>{if(yuklendi)yatayEsitle()});
+yatayMq.addEventListener('change',()=>{if(!yuklendi)return;
+  // telefon elle yan çevrildiyse de aynı perde
+  if(window.Nox?.yatayZorla&&sayfa==='sayac'&&!yatayPerde)yatayPerdele(yatayMq.matches,yatayEsitle,true);else yatayEsitle()});
 function ciz(){
   if(yuklendi&&ayar().tasarim==='kokpit'){const y=ayar();y.tasarim='kadran';koy('ayar',y)}
   // Kaldırılan sayaç tercihini Kadran'a döndür; çalışma kayıtlarına dokunma.
