@@ -283,6 +283,13 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> Sessiz.ayarla(getApplicationContext(), ac));
         }
 
+        // Döndürme tuşu: kilit kapalı olsa da ekranı gerçekten yataya alır (iki yana da döner)
+        @JavascriptInterface
+        public void yatayZorla() {
+            runOnUiThread(() -> setRequestedOrientation(
+                    android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE));
+        }
+
         // Yalnız sayaç sayfasında yan çevrilebilir; telefonun döndürme kilidine uyar
         @JavascriptInterface
         public void yatay(boolean ac) {

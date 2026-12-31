@@ -797,7 +797,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.89";
+const SURUM="10.90";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1147,8 +1147,10 @@ function yatayTusu(){
 }
 function yatayEsitle(){
   if(sayfa!=='sayac')yatayElle=yatayKilit=false;
-  try{window.Nox?.yatay?.(sayfa==='sayac'&&!yatayKilit)}catch{}
-  const ac=sayfa==='sayac'&&!yatayKilit&&(yatayMq.matches||yatayElle);let k=$('yatay');
+  // Yeni APK'da döndürme tuşu ekranı gerçekten çevirir; eskisinde ve tarayıcıda yalnız görüntü döner
+  const gercek=!!window.Nox?.yatayZorla;
+  try{if(yatayElle&&gercek)window.Nox.yatayZorla();else window.Nox?.yatay?.(sayfa==='sayac'&&!yatayKilit)}catch{}
+  const ac=sayfa==='sayac'&&!yatayKilit&&(yatayMq.matches||(yatayElle&&!gercek));let k=$('yatay');
   if(ac&&!k){
     k=el('div',{id:'yatay',className:'yatay'},el('div',{className:'yDers'}),el('div',{className:'ySure'}),el('i'),
       el('div',{className:'yAlt'},el('span',{className:'ySaat'}),el('span',{className:'yBugun'}),el('span',{className:'yKalan'})),
